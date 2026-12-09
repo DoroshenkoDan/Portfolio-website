@@ -1,0 +1,15 @@
+@use "../../app/styles/units" as *;
+
+.section {
+  min-height: 100vh;
+  padding: calc(var(--header-height) + rem(48)) rem(32) rem(64);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

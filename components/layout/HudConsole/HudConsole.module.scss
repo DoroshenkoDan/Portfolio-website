@@ -1,0 +1,55 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.console {
+  position: fixed;
+  left: max(rem(32), calc((100% - var(--container-max-width)) / 2 + rem(32)));
+  bottom: rem(32);
+  z-index: var(--z-interface);
+  isolation: isolate;
+  width: rem(320);
+  padding: rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: rem(14);
+  font-size: rem(11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  @include hud-panel;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.status {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: rem(16);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2);
+
+  dt {
+    color: var(--color-text-subtle);
+  }
+}
+
+.value {
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+
+  &[data-on] {
+    color: var(--color-accent-hover);
+  }
+}

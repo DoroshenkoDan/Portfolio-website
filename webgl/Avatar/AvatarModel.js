@@ -1,0 +1,167 @@
+import {useEffect, useMemo, useRef} from 'react';
+import {useFrame} from '@react-three/fiber';
+import {useGLTF, useTexture} from '@react-three/drei';
+import {DataTexture, MeshToonMaterial, NearestFilter, RedFormat, Vector2, Vector3} from 'three';
+import useMediaQuery from '@/hooks/useMediaQuery';
+import {applyUvLamp} from '@/webgl/shaders/uvLamp';
+import {addFigure, getIntroReveal, getStoryProgress, getTransition, markPrintFound, setLampOn} from '@/webgl/sceneStatus';
+import {avatarConfig} from './avatarConfig';
+import {attachDissolve, updateDissolve} from './dissolve';
+import {hitsPrint, printImages, prints} from './prints';
+import useAvatarRotation from './useAvatarRotation';
+import useSilhouette from './useSilhouette';
+
+// the same width where the page styles switch to their phone layout (app/styles/_breakpoints.scss)
+const MOBILE_QUERY = '(max-width: 767.98px)';
+// the UV lamp hangs between the camera and the point under the cursor, at this distance
+const LAMP_DISTANCE = 0.5;
+const lampDir = new Vector3();
+
+// Phones get the figure without the UV lamp: there is no cursor to aim it, and skipping it
+// leaves out the print textures, the lamp shader in every material and the raycast every frame.
+export default function AvatarModel({texture = true}) {
+  const mobile = useMediaQuery(MOBILE_QUERY);
+  return mobile ? <AvatarFigure texture={texture} mobile/> : <LampAvatar texture={texture}/>;
+}
+
+// the print pictures are loaded only where the lamp can reveal them
+function LampAvatar({texture}) {
+  const images = useTexture(printImages);
+  return <AvatarFigure texture={texture} images={images}/>;
+}
+
+function AvatarFigure({texture, images = null, mobile = false}) {
+  const {scene} = useGLTF('/models/Colored.glb');
+  const lamp = images !== null;
+  const ref = useRef();
+  const spot = useRef();
+  const lampOn = useRef(false);
+  const fade = useRef('idle');
+
+  useAvatarRotation(ref);
+
+  useEffect(() => addFigure(), []);
+
+  // UV lamp values shared by all parts of the model
+  const uniforms = useMemo(() => (lamp ? {
+    uLampPos: {value: new Vector3()},
+    uLampRadius: {value: 0.15},
+    uLampStrength: {value: 0},
+    // time for the edge "breathing" and the lamp flicker
+    uTime: {value: 0},
+    // every print gets its place, its size and, for pictures, its texture
+    ...Object.fromEntries(prints.flatMap((print, index) => [
+      [`uPrint${index}Center`, {value: new Vector2(...print.center)}],
+      [`uPrint${index}Size`, {value: new Vector2(...print.size)}],
+      ...(print.type === 'image' ? [[`uPrint${index}Map`, {value: images[printImages.indexOf(print.image)]}]] : []),
+    ])),
+  } : null), [lamp, images]);
+
+  const model = useMemo(() => {
+    const clone = scene.clone(true);
+    // simplified material: only 3 lighting levels instead of smooth gradients,
+    // so small bumps and "baked" texture stains are less noticeable
+    const tones = new DataTexture(new Uint8Array([90, 170, 255]), 3, 1, RedFormat);
+    tones.minFilter = NearestFilter;
+    tones.magFilter = NearestFilter;
+    tones.needsUpdate = true;
+    clone.traverse((child)=>{
+      if(!child.isMesh) return;
+      // each part gets its own material because the shaders are injected into it
+      child.material = new MeshToonMaterial({
+        ...(texture ? {map: child.material.map} : {color: "#b4b4c0"}),
+        gradientMap: tones,
+      });
+      if(uniforms) applyUvLamp(child.material, uniforms, prints);
+    });
+    // so the lamp can be updated every frame through the ref
+    clone.userData.uniforms = uniforms;
+    // scrolling down crumbles the figure into symbols (see dissolve.js); phones get fewer of them
+    const {count} = avatarConfig.dissolve;
+    attachDissolve(clone, mobile ? count.mobile : count.desktop);
+    return clone;
+  },[scene, texture, uniforms, mobile]);
+
+  // the text columns step around the figure, so its outline on screen is shared every frame
+  useSilhouette(model);
+
+
+useFrame(({viewport}, delta) => {
+  const {flood} = getTransition();
+  updateDissolve(ref.current.userData.dissolve, getStoryProgress(), flood, delta, viewport.dpr);
+
+  // the intro's hand-over: the figure fades in with the page. Its materials are see-through only for that moment,
+  // and go back to solid once it is done, so the rest of the time they draw as before
+  const revealAt = getIntroReveal();
+  if(revealAt && fade.current !== 'done') {
+    const amount = Math.min(1, (performance.now() - revealAt) / avatarConfig.reveal.duration);
+    const solid = amount >= 1;
+    ref.current.traverse((child) => {
+      if(!child.isMesh) return;
+      if(fade.current === 'idle' || solid) {
+        child.material.transparent = !solid;
+        child.material.needsUpdate = true;
+      }
+      child.material.opacity = amount;
+    });
+    fade.current = solid ? 'done' : 'running';
+  }
+  // once the symbols cover the screen the figure is gone, so it stops being drawn at all
+  ref.current.visible = flood < 1;
+});
+
+useFrame(({raycaster, pointer, camera}, delta) => {
+  if(!lamp) return;
+  const {uLampStrength, uLampPos, uTime} = ref.current.userData.uniforms;
+  uTime.value += delta;
+
+  // the model turns under a still cursor, so the point under it is found every frame
+  if(lampOn.current) {
+    raycaster.setFromCamera(pointer, camera);
+    const [hit] = raycaster.intersectObject(ref.current, true);
+    if(hit) {
+      // place the lamp in front of the surface, toward the camera, and aim it at the point
+      lampDir.subVectors(camera.position, hit.point).normalize();
+      spot.current.position.copy(hit.point).addScaledVector(lampDir, LAMP_DISTANCE);
+      spot.current.target.position.copy(hit.point);
+      spot.current.target.updateMatrixWorld();
+      // for the shader (specks, print): the same point in model coordinates
+      uLampPos.value.copy(hit.object.worldToLocal(hit.point));
+      // a print counts as found once the beam lands on it
+      prints.forEach((print) => {
+        if(hitsPrint(print, uLampPos.value, hit.face.normal)) markPrintFound(print.id);
+      });
+    }
+  }
+
+  // fade the lamp on and off smoothly
+  const target = lampOn.current ? 1 : 0;
+  uLampStrength.value += (target - uLampStrength.value) * Math.min(1, delta * 8);
+  spot.current.intensity = uLampStrength.value * 6;
+});
+
+return (
+  <>
+    <primitive
+      ref={ref}
+      object={model}
+      position={mobile ? avatarConfig.position.mobile : avatarConfig.position.desktop}
+      scale={0.7}
+      onPointerOver={lamp ? () => { lampOn.current = true; setLampOn(true); } : undefined}
+      onPointerOut={lamp ? () => { lampOn.current = false; setLampOn(false); } : undefined}
+    />
+    {/* UV lamp: a narrow cone with a very soft edge and no distance falloff */}
+    {lamp && (
+      <spotLight
+        ref={spot}
+        color="#7b3cff"
+        intensity={0}
+        angle={0.22}
+        penumbra={1}
+        decay={0}
+      />
+    )}
+  </>
+)
+
+}

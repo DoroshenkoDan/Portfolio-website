@@ -1,0 +1,166 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.terminal {
+  position: fixed;
+  left: rem(16);
+  right: rem(16);
+  bottom: calc(var(--bottom-nav-height) + rem(16));
+  z-index: var(--z-interface);
+  font-size: rem(11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+
+  @include desktop {
+    display: none;
+  }
+}
+
+.head,
+.details {
+  position: relative;
+  padding: rem(14) rem(16);
+  @include hud-panel;
+}
+
+.head {
+  z-index: 1;
+}
+
+.command {
+  margin: 0 0 rem(8);
+  font-size: rem(12);
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: rem(12);
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: rem(8);
+  min-width: 0;
+  margin: 0;
+  font-size: rem(16);
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-strong);
+  animation: type 0.4s steps(24) both;
+}
+
+.mark {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.toggle {
+  flex-shrink: 0;
+  padding: rem(4) rem(8);
+  font: inherit;
+  font-size: rem(12);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border-strong);
+  cursor: pointer;
+  transition: color 0.12s linear, background-color 0.12s linear, border-color 0.12s linear;
+
+  span {
+    color: var(--color-accent-hover);
+  }
+
+  .terminal[data-open] & {
+    color: var(--color-bg);
+    background: var(--color-text-strong);
+    border-color: var(--color-text-strong);
+
+    span {
+      color: var(--color-accent-strong);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--color-focus);
+    outline-offset: rem(3);
+  }
+}
+
+.drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  .terminal[data-open] & {
+    grid-template-rows: 1fr;
+  }
+}
+
+.drawerInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+  margin-top: rem(8);
+  opacity: 0;
+  transform: translateY(rem(-12));
+  transition: opacity 0.25s linear, transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  .terminal[data-open] & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.description {
+  max-height: 7.5em;
+  margin: 0;
+  padding-right: rem(8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-muted) transparent;
+  font-size: rem(14);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title {
+    animation: none;
+  }
+
+  .drawer,
+  .details,
+  .toggle {
+    transition: none;
+  }
+}

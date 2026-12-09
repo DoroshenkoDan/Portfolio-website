@@ -1,0 +1,104 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.panel {
+  position: fixed;
+  top: rem(16);
+  right: max(rem(32), calc((100% - var(--container-max-width)) / 2 + rem(32)));
+  z-index: var(--z-interface);
+  width: rem(288);
+  padding: rem(19);
+  font-size: rem(14.4);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  @include hud-panel;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.head {
+  @include hud-head;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  width: 100%;
+  padding: rem(2) 0;
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition: color 0.12s linear;
+
+  @include hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    color: var(--color-text);
+  }
+
+  &[aria-current] {
+    color: var(--color-text-strong);
+    cursor: default;
+  }
+}
+
+.pointer {
+  flex-shrink: 0;
+  width: 2ch;
+  visibility: hidden;
+
+  .item[aria-current] & {
+    visibility: visible;
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.caret {
+  display: none;
+  flex-shrink: 0;
+  width: rem(8);
+  height: rem(14);
+  margin-left: 1ch;
+  background: currentColor;
+  animation: blink 1.1s steps(1) infinite;
+
+  .item[aria-current] & {
+    display: block;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+}

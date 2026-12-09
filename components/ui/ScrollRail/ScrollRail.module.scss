@@ -1,0 +1,55 @@
+@use "../../../app/styles/units" as *;
+
+.root {
+  display: flex;
+}
+
+.area {
+  flex: 1;
+  min-width: 0;
+  max-height: var(--scroll-rail-height, rem(220));
+  padding-block: rem(14);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 rem(14), #000 calc(100% - rem(14)), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.rail {
+  flex-shrink: 0;
+  width: rem(14);
+  margin: rem(12) rem(10) rem(12) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(6);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  min-height: rem(24);
+  width: 1px;
+  background: var(--color-border);
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  left: rem(-2);
+  width: rem(5);
+  background: var(--color-text-strong);
+}
+
+.label {
+  font-size: rem(9);
+  letter-spacing: 0.08em;
+  color: var(--color-text-subtle);
+  writing-mode: vertical-rl;
+  font-variant-numeric: tabular-nums;
+}

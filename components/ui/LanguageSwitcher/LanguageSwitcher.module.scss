@@ -1,0 +1,134 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/glitch" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: rem(10);
+  padding: rem(8) rem(16);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: rem(13);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: color 0.12s linear;
+
+  @include hover {
+    color: var(--color-text-muted);
+  }
+
+  @include mobile {
+    padding: rem(8) 0 rem(8) rem(16);
+  }
+}
+
+.caret {
+  width: 0;
+  height: 0;
+  border-left: rem(5) solid transparent;
+  border-right: rem(5) solid transparent;
+  border-top: rem(6) solid currentColor;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  .trigger[data-popup-open] & {
+    transform: rotate(180deg);
+  }
+}
+
+.positioner {
+  z-index: var(--z-interface);
+}
+
+.popup {
+  position: relative;
+  isolation: isolate;
+  width: rem(236);
+  transform-origin: var(--transform-origin);
+  transition: opacity 0.12s linear, transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+
+  @include hud-panel;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translateY(rem(-6));
+  }
+}
+
+.list {
+  --scroll-rail-height: calc(#{rem(36)} * 5 + #{rem(28)});
+}
+
+.item {
+  --glitch-color: var(--color-text-strong);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  height: rem(36);
+  padding: 0 rem(14) 0 rem(18);
+  font-size: rem(13);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-text-muted);
+  transition: color 0.12s linear;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: rem(6);
+    bottom: rem(6);
+    width: rem(3);
+    background: var(--color-text-strong);
+    transform: scaleY(0);
+    transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &[data-highlighted] {
+    color: var(--color-text-strong);
+
+    &:not([aria-current]) {
+      @include glitch(false);
+    }
+  }
+
+  &[aria-current] {
+    color: var(--color-text-strong);
+    font-weight: 600;
+
+    &::before {
+      transform: scaleY(1);
+    }
+  }
+}
+
+.label {
+  @include glitch-label;
+}
+
+.code {
+  margin-left: auto;
+  font-size: rem(11);
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+@include glitch-keyframes;
+@include glitch-reduced-motion(".item");

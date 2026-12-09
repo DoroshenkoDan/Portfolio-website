@@ -1,0 +1,31 @@
+@use "../../../app/styles/units" as *;
+
+$hatch: 115deg, currentColor 0 rem(2), transparent rem(2) rem(6);
+
+.progress {
+  --progress: 0;
+  display: flex;
+  align-items: center;
+  gap: rem(12);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  flex-shrink: 0;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: rem(8);
+  color: var(--color-border-strong);
+  background: repeating-linear-gradient($hatch);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  color: var(--color-text-strong);
+  background: repeating-linear-gradient($hatch);
+  clip-path: inset(0 calc((1 - var(--progress)) * 100%) 0 0);
+}

@@ -1,0 +1,219 @@
+{
+  "metadata": {
+    "titleTemplate": "%s — Daniil Doroshenko",
+    "home": {
+      "title": "Daniil Doroshenko — Frontend & Full-Stack Developer",
+      "description": "Frontend and full-stack developer, 4+ years in commercial development. Web applications, SaaS platforms and e-commerce built with React, Next.js and Node.js."
+    },
+    "about": {
+      "title": "About",
+      "description": "Professional background of Daniil Doroshenko: product development in fintech, AI, tourism and e-commerce, technical stack, areas of responsibility and workflow."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Commercial projects for Ukrainian and international companies: fintech and AI platforms, booking services, web applications, corporate and multilingual websites."
+    },
+    "contacts": {
+      "title": "Contacts",
+      "description": "Contact Daniil Doroshenko, frontend and full-stack developer, about project collaboration, contract work or full-time employment. Messengers, LinkedIn, email."
+    }
+  },
+  "header": {
+    "navLabel": "Main navigation",
+    "languageLabel": "Change language"
+  },
+  "hud": {
+    "label": "Scene status",
+    "lamp": "UV lamp",
+    "print": "Print",
+    "angle": "Angle",
+    "on": "On",
+    "off": "Off",
+    "stack": {
+      "title": "Stack",
+      "groups": {
+        "frontend": "Frontend",
+        "backend": "Backend & integrations",
+        "styling": "UI & styling",
+        "state": "State & data",
+        "routing": "Routing",
+        "tooling": "Tooling",
+        "i18n": "Localization",
+        "collaboration": "Collaboration",
+        "ai": "AI tools"
+      }
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "about": "About",
+    "contacts": "Contacts"
+  },
+  "projects": {
+    "label": "Projects",
+    "site": "Website",
+    "github": "GitHub",
+    "more": "more",
+    "less": "less",
+    "items": {
+      "revolution-auto": "Kyiv-based company offering turnkey car imports from the USA, Canada, Europe, Norway, Korea, and China. Sources vehicles at Copart and IAAI auctions, checks their history via Carfax, and handles delivery. The site features a catalog of cars in stock, a customs cost calculator, consignment sales, and fast car buyout services.",
+      "rg-lawyer": "Website of attorney Regina Guseinova, specializing in electronic asset declarations and NACP audits, support for civil servants in service and anti-corruption cases, and defense in white-collar crime cases. Practicing in Ukraine and Poland. The site is available in three languages and features a blog with practical legal insights.",
+      "remiword": "Remiword is a web app for learning foreign-language vocabulary. Create personalized word lists, reinforce them through several quiz modes, and watch your progress grow with detailed statistics. Designed to make daily practice simple, engaging, and effective.",
+      "marco": "Fintech platform that simplifies international trade by offering SME companies non-traditional financing—factoring, asset-based lending, supply-chain financing. Marco automates access to capital, helping businesses expand quickly and flexibly, especially for those underserved by traditional banking financing.",
+      "pm-partners": "Australian consulting and training company in project management, specializing in traditional, Agile, and hybrid approaches. Provides advisory, delivery, resourcing, and training (PRINCE2, SAFe, Scrum, etc.), helping organizations execute strategies, enhance competencies, reduce risks and costs.",
+      "glamp": "Online platform for booking glamping sites across Ukraine. It combines comfort and nature, offering over 1000 options for recreation. Users can easily book places through the website, make secure payments, and enjoy personalized service. The goal is to make active recreation accessible, quality, and carefree.",
+      "lemon-squizy": "AI platform for business that automatically analyzes documents, extracts key data, identifies patterns, and provides recommendations. Helps reduce manual work, make real-time decisions, and ensures data security."
+    }
+  },
+  "story": {
+    "label": "The person behind the avatar",
+    "left": [
+      "Case file: Daniil Doroshenko",
+      "Alias: Dor-Dan",
+      "Role: frontend / full-stack developer",
+      "Experience: 4+ years, since 2022",
+      "Main stack: React, Next.js, TypeScript",
+      "Also: Vue, React Native, Node.js",
+      "Domains: tourism, finance, security, e-commerce",
+      "2022–2023: Upwork",
+      "Landing pages, promo sites, web apps",
+      "Estimates, reports, deadlines",
+      "2023–2024: FinTech startup, NDA",
+      "MVP delivery in an Agile team",
+      "REST and GraphQL integration",
+      "2024–2025: Born2CodeLab",
+      "Tourism platform and owner dashboard",
+      "Financial platform for exporters",
+      "AI-powered security platform",
+      "2025–now: freelance, direct clients",
+      "Online stores from scratch",
+      "UI, frontend, Node.js backend",
+      "CMS, CRM, SEO, deploy",
+      "Often without a design or a team",
+      "Order of work:",
+      "requirements",
+      "architecture",
+      "interface",
+      "code, launch",
+      "support"
+    ],
+    "right": [
+      "This page: Next.js, React",
+      "Scene: Three.js, React Three Fiber",
+      "Figure: real-time 3D model",
+      "Rotation: bound to scroll",
+      "Two full turns per page",
+      "Shading: toon, three tones",
+      "Glitch: custom shader",
+      "Applied to the figure only",
+      "Background: GLSL symbol field",
+      "Symbols drawn from line segments",
+      "No textures, no fonts inside",
+      "Text: placed around the outline",
+      "Outline: projected every frame",
+      "UV lamp: under the cursor",
+      "Hidden prints: 4",
+      "Progress: in the HUD",
+      "Styles: SCSS modules",
+      "Sizes scale with the screen",
+      "Languages: Ukrainian, English",
+      "One structure for both",
+      "Phones: lighter scene",
+      "Lower pixel ratio",
+      "No antialiasing pass",
+      "No video on this page",
+      "Everything here is code",
+      "Next: the figure dissolves",
+      "into the same symbols",
+      "Then: about"
+    ]
+  },
+  "about": {
+    "whoami": [
+      {
+        "name": "name",
+        "text": "Daniil Doroshenko · Dor-Dan"
+      },
+      {
+        "name": "role",
+        "text": "frontend / full-stack developer"
+      },
+      {
+        "name": "experience",
+        "text": "4+ years, since 2022"
+      },
+      {
+        "name": "domains",
+        "text": "tourism, finance, security, e-commerce"
+      },
+      {
+        "name": "scope",
+        "text": "requirements, architecture, UI/UX in Figma, frontend, Node.js, CMS / CRM, SEO, deploy"
+      },
+      {
+        "name": "work",
+        "text": "now freelance and direct clients · before Born2CodeLab, FinTech startup (NDA), Upwork"
+      },
+      {
+        "name": "languages",
+        "text": "Ukrainian, English B2, Polish A2"
+      }
+    ],
+    "services": [
+      {
+        "name": "product frontend",
+        "text": "React, Next.js, Vue, TypeScript · architecture, state, routing, data layer"
+      },
+      {
+        "name": "platforms / e-commerce",
+        "text": "catalog, cart, checkout, payments · headless CMS, admin panel"
+      },
+      {
+        "name": "design systems",
+        "text": "tokens, components, variants, docs · one source for design and code"
+      },
+      {
+        "name": "figma to production",
+        "text": "Figma layouts 1:1 · responsive from 320px, keyboard and screen reader support"
+      },
+      {
+        "name": "webgl / creative",
+        "text": "Three.js, React Three Fiber, GLSL shaders · scenes, models, post-processing"
+      },
+      {
+        "name": "motion / interaction",
+        "text": "Framer Motion · scroll animation, page transitions, micro-interactions"
+      },
+      {
+        "name": "performance",
+        "text": "Core Web Vitals, code splitting, lazy loading, image and font optimization"
+      },
+      {
+        "name": "technical seo",
+        "text": "SSR / SSG, metadata, sitemap, structured data, clean URLs"
+      },
+      {
+        "name": "i18n / global launch",
+        "text": "next-intl · language routing, localized content and formats"
+      },
+      {
+        "name": "integrations",
+        "text": "REST, GraphQL, CRM, forms, hCaptcha, auth"
+      },
+      {
+        "name": "mobile apps",
+        "text": "React Native · iOS and Android from one codebase"
+      },
+      {
+        "name": "audit / consulting",
+        "text": "code review, architecture review, technical plan"
+      },
+      {
+        "name": "support / scaling",
+        "text": "updates, bug fixes, new features after launch"
+      }
+    ],
+    "contact": "write to me"
+  }
+}

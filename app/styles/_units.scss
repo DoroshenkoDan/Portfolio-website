@@ -1,0 +1,18 @@
+@use "sass:math";
+
+$design-width: 2048;
+$design-height: 1024;
+$scale-min: 0.625;
+$scale-max: 2;
+
+@function rem($px) {
+  @return math.div($px, 16) * 1rem;
+}
+
+@mixin fluid-root {
+  font-size: clamp(
+    #{16px * $scale-min},
+    min(#{math.div(100vw * 16, $design-width)}, #{math.div(100vh * 16, $design-height)}),
+    #{16px * $scale-max}
+  );
+}

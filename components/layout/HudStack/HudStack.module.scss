@@ -1,0 +1,80 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.panel {
+  position: fixed;
+  top: rem(16);
+  right: max(rem(32), calc((100% - var(--container-max-width)) / 2 + rem(32)));
+  z-index: var(--z-interface);
+  width: rem(320);
+  height: min(rem(460), calc(100vh - rem(32) - rem(32) - rem(160)));
+  padding: rem(16);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: rem(11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  @include hud-panel;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.head {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text);
+}
+
+.total {
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+}
+
+.groups {
+  margin: 0;
+  padding-block: rem(16) rem(32);
+  display: flex;
+  flex-direction: column;
+  gap: rem(14);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: rem(112) 1fr;
+  gap: rem(12);
+}
+
+.name {
+  color: var(--color-text-subtle);
+}
+
+.items {
+  margin: 0;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: rem(3);
+  }
+
+  li {
+    color: var(--color-text);
+  }
+}

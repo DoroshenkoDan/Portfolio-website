@@ -1,0 +1,17 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/units" as *;
+
+.logo {
+  display: block;
+  flex-shrink: 0;
+  width: rem(84);
+
+  @include mobile {
+    width: rem(66);
+  }
+}
+
+.image {
+  width: 100%;
+  height: auto;
+}

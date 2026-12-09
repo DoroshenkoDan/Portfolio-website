@@ -1,0 +1,14 @@
+// the 3D layer is pinned to the screen under the page content
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-stage);
+  width: 100%;
+  height: 100vh;
+  // the large viewport: the height with the browser bars hidden, so the canvas keeps its size while they slide;
+  // Chrome on iOS counts 100vh as the visible area, and every change of it rebuilt the effect buffers
+  height: 100lvh;
+  // iOS 26 Safari fills the space under its bars with the color of a fixed layer at the screen edge
+  // instead of drawing the layer there; at the edges the vignette makes the scene black, so this matches it
+  background: var(--color-bg-black);
+}

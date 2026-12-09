@@ -1,0 +1,125 @@
+@use "../../app/styles/breakpoints" as *;
+@use "../../app/styles/units" as *;
+
+.page {
+  min-height: 100vh;
+  padding: rem(64) rem(32);
+  display: flex;
+  flex-direction: column;
+}
+
+.hud {
+  opacity: var(--home-hud, 1);
+
+  :global(:root[data-hud-hidden]) & {
+    visibility: hidden;
+  }
+}
+
+.track {
+  position: relative;
+  height: 400vh;
+  overflow-x: clip;
+
+  @include mobile {
+    height: auto;
+    overflow-x: visible;
+  }
+
+  .page[data-mode="about"] & {
+    display: none;
+  }
+}
+
+.page[data-mode="home"] > :global(#about) {
+  display: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.title {
+  margin: 0;
+  font-size: rem(40);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+.accent2 {
+  color: var(--color-accent-2);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(rem(140), 1fr));
+  gap: rem(12);
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: rem(96);
+  padding: rem(10);
+  border: 1px solid var(--color-border);
+  border-radius: rem(8);
+  font-size: rem(12);
+  font-weight: 300;
+}
+
+.pull {
+  --pull: 0;
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(24)});
+  left: 50%;
+  z-index: var(--z-interface);
+  display: flex;
+  align-items: center;
+  gap: rem(10);
+  padding: rem(8) rem(12);
+  font-size: rem(11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+  background: color-mix(in srgb, var(--color-bg-black) 70%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, #{rem(-8)});
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  &[data-on] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.pullBar {
+  position: relative;
+  width: rem(96);
+  height: rem(4);
+  background: var(--color-border);
+}
+
+.pullFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-strong);
+  transform: scaleX(var(--pull));
+  transform-origin: left;
+}

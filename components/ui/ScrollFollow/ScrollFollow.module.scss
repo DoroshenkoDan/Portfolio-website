@@ -1,0 +1,10 @@
+@use "../../../app/styles/units" as *;
+
+.viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 rem(16), #000 calc(100% - rem(48)), transparent);
+}
+
+.content {
+  will-change: transform;
+}

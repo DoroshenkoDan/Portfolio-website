@@ -1,0 +1,12 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  // Mobile LAN testing
+  allowedDevOrigins: ['192.168.88.6', '192.168.88.8', '192.168.88.4', '192.168.88.7'],
+  experimental: {
+    agentUpgrade: 'security',
+  },
+};
+
+export default nextConfig;

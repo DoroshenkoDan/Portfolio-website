@@ -1,0 +1,88 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+.terminal {
+  position: fixed;
+  top: 27%;
+  left: max(rem(32), 15%);
+  z-index: var(--z-interface);
+  width: rem(360);
+  padding: rem(14) rem(16);
+  font-size: rem(11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  @include hud-panel;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.head {
+  margin: 0 0 rem(12);
+  padding-bottom: rem(10);
+  font-size: rem(12);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: rem(10);
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: rem(8);
+  margin: 0;
+  font-size: rem(16);
+  font-weight: 600;
+  color: var(--color-text-strong);
+  animation: type 0.4s steps(24) both;
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 1ch;
+  color: var(--color-text-muted);
+}
+
+.description {
+  margin: 0;
+  font-size: rem(14);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-transform: none;
+  color: var(--color-text);
+}
+
+.links {
+  margin-top: rem(4);
+  animation: type 0.3s steps(12) 0.3s both;
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .links {
+    animation: none;
+  }
+}

@@ -1,0 +1,79 @@
+@use "../../app/styles/breakpoints" as *;
+@use "../../app/styles/units" as *;
+
+.columns {
+  --columns-gap: #{rem(28)};
+  position: absolute;
+  top: 100vh;
+  left: rem(-32);
+  right: rem(-32);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: rem(12);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.9;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+
+  @include mobile {
+    position: static;
+    grid-template-columns: 1fr;
+    margin-inline: rem(-20);
+    padding-top: 100vh;
+    padding-bottom: calc(0.76 * var(--columns-height, 1200px) + 176vh);
+    font-size: rem(13);
+    line-height: 1.7;
+    text-align: center;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &[data-side="left"] {
+    align-items: flex-end;
+    padding-right: var(--columns-gap);
+    text-align: right;
+  }
+
+  &[data-side="right"] {
+    align-items: flex-start;
+    padding-left: var(--columns-gap);
+    margin-top: 0.95em;
+  }
+
+  @include mobile {
+    &[data-side] {
+      align-items: center;
+      padding: 0;
+      text-align: center;
+      visibility: hidden;
+    }
+
+    &[data-side="right"] {
+      margin-top: 1.7em;
+    }
+  }
+}
+
+.line {
+  margin: 0;
+  white-space: nowrap;
+  will-change: transform, opacity;
+
+  @include mobile {
+    white-space: normal;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

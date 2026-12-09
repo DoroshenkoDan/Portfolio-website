@@ -1,0 +1,90 @@
+@use "units" as *;
+
+@mixin glitch($frame: true) {
+  @if $frame {
+    &::before,
+    &::after {
+      animation: frame-glitch 0.4s steps(1) both;
+    }
+  }
+
+  .label {
+    animation: label-glitch 0.4s steps(1) both;
+  }
+
+  .label::before,
+  .label::after {
+    opacity: 1;
+  }
+
+  .label::before {
+    animation: slice-top 0.4s steps(1) both;
+  }
+
+  .label::after {
+    animation: slice-bottom 0.4s steps(1) both;
+  }
+}
+
+@mixin glitch-label {
+  position: relative;
+  display: inline-block;
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    color: var(--glitch-color);
+    pointer-events: none;
+  }
+}
+
+@mixin glitch-keyframes {
+  @keyframes frame-glitch {
+    0% { transform: translate(rem(-3), rem(1)); }
+    15% { transform: translate(rem(3), rem(-1)); }
+    30% { transform: translate(rem(-2), 0); }
+    45% { transform: translate(rem(2), rem(1)); }
+    60% { transform: translate(rem(-1), rem(-1)); }
+    75%, 100% { transform: none; }
+  }
+
+  @keyframes label-glitch {
+    0% { color: transparent; }
+    60%, 100% { color: var(--glitch-color); }
+  }
+
+  @keyframes slice-top {
+    0% { clip-path: inset(0 0 50% 0); transform: translateX(rem(-3)); }
+    20% { clip-path: inset(0 0 30% 0); transform: translateX(rem(2)); }
+    40% { clip-path: inset(0 0 65% 0); transform: translateX(rem(-2)); }
+    60%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  }
+
+  @keyframes slice-bottom {
+    0% { clip-path: inset(50% 0 0 0); transform: translateX(rem(3)); }
+    20% { clip-path: inset(70% 0 0 0); transform: translateX(rem(-2)); }
+    40% { clip-path: inset(35% 0 0 0); transform: translateX(rem(2)); }
+    60%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+  }
+}
+
+@mixin glitch-reduced-motion($host) {
+  @media (prefers-reduced-motion: reduce) {
+    #{$host},
+    #{$host}::before,
+    #{$host}::after,
+    .label,
+    .label::before,
+    .label::after {
+      animation: none !important;
+    }
+
+    .label::before,
+    .label::after {
+      opacity: 0 !important;
+    }
+  }
+}

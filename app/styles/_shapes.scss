@@ -1,0 +1,71 @@
+@use "units" as *;
+
+@mixin corner-ticks($length: rem(10), $color: var(--color-text-muted)) {
+  $line: linear-gradient($color, $color);
+  background:
+    $line 0 0 / #{$length} 1px no-repeat,
+    $line 0 0 / 1px #{$length} no-repeat,
+    $line 100% 0 / #{$length} 1px no-repeat,
+    $line 100% 0 / 1px #{$length} no-repeat,
+    $line 0 100% / #{$length} 1px no-repeat,
+    $line 0 100% / 1px #{$length} no-repeat,
+    $line 100% 100% / #{$length} 1px no-repeat,
+    $line 100% 100% / 1px #{$length} no-repeat;
+}
+
+@mixin hud-panel {
+  isolation: isolate;
+  background: color-mix(in srgb, var(--color-bg-black) 70%, transparent);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    @include corner-ticks;
+  }
+}
+
+@mixin hud-head($gap: rem(12)) {
+  margin: 0 0 $gap;
+  padding-bottom: rem(12);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+@mixin slanted-plaque($plaque, $cut) {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+  }
+
+  &::before {
+    inset: 0;
+    z-index: -1;
+    background: $plaque;
+    transform: skewX(-20deg) scaleX(0);
+    transform-origin: left;
+    transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  &::after {
+    top: rem(-4);
+    bottom: rem(-4);
+    right: rem(6);
+    width: rem(3);
+    background: $cut;
+    transform: skewX(-20deg) scaleY(0);
+    transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) 0.04s;
+  }
+}
+
+@mixin slanted-plaque-on {
+  &::before {
+    transform: skewX(-20deg) scaleX(1);
+  }
+
+  &::after {
+    transform: skewX(-20deg) scaleY(1);
+  }
+}
