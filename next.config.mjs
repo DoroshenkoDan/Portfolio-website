@@ -6,6 +6,12 @@ const nextConfig = {
   allowedDevOrigins: ['192.168.88.6', '192.168.88.8', '192.168.88.4', '192.168.88.7'],
   experimental: {
     agentUpgrade: 'security',
+    globalNotFound: true,
+  },
+  async rewrites() {
+    return {
+      afterFiles: [{source: '/:file([^/]*\\.[^/]*)', destination: '/en/404'}],
+    };
   },
 };
 

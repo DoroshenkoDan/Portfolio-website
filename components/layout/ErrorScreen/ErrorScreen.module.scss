@@ -1,0 +1,208 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/shapes" as *;
+@use "../../../app/styles/units" as *;
+
+$glitch-period: 7s;
+
+.page {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  overflow: hidden;
+
+  &[data-dim] {
+    background: color-mix(in srgb, var(--color-bg-black) 80%, transparent);
+  }
+
+  &[data-backdrop] {
+    background:
+      radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--color-bg-black) 60%, transparent)),
+      url("/textures/errors/background.svg") center / #{rem(588)} auto;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.figure {
+  position: absolute;
+  top: calc(50% + (var(--header-height) - var(--bottom-nav-height)) / 2);
+  left: 50%;
+  width: min(84vw, 140dvh);
+  aspect-ratio: 1007 / 454;
+  transform: translate(-50%, -50%);
+
+  @include mobile {
+    width: 92vw;
+  }
+}
+
+.digits {
+  position: absolute;
+  inset: -16% 0 16%;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--code-image) center / contain no-repeat;
+  }
+
+  &::before {
+    animation: code-top $glitch-period steps(1) infinite;
+  }
+
+  &::after {
+    animation: code-bottom $glitch-period steps(1) infinite;
+  }
+}
+
+.back {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  width: 130vw;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  padding: rem(14) 0;
+  overflow: hidden;
+  border-block: 1px solid var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-bg-black) 70%, transparent);
+  color: var(--color-text-muted);
+  font-size: rem(20);
+
+  @include mobile {
+    top: 4%;
+    font-size: rem(14);
+  }
+}
+
+.actions {
+  position: absolute;
+  top: calc(84% + #{rem(44)});
+  left: 50%;
+  display: flex;
+  gap: rem(44);
+  transform: translateX(-50%);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+    gap: rem(32);
+  }
+}
+
+.action {
+  position: relative;
+  padding: rem(18) rem(36);
+  border: 0;
+  background: color-mix(in srgb, var(--color-bg-black) 70%, transparent);
+  font: inherit;
+  font-size: rem(18);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  transition: background-color 0.16s linear, color 0.16s linear;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: rem(-8);
+    pointer-events: none;
+    transition: inset 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+    @include corner-ticks(rem(14), var(--color-text-strong));
+  }
+
+  &:first-child {
+    color: var(--color-bg);
+    background: var(--color-text-strong);
+  }
+
+  @include hover {
+    color: var(--color-bg);
+    background: var(--color-text-strong);
+
+    &::before {
+      inset: rem(-3);
+    }
+  }
+
+  &:active {
+    color: var(--color-bg);
+    background: var(--color-text-strong);
+  }
+
+  &:focus-visible {
+    outline: rem(2) solid var(--color-focus);
+    outline-offset: rem(12);
+  }
+
+  @include mobile {
+    padding: rem(16) rem(28);
+    font-size: rem(16);
+  }
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: tape 90s linear infinite;
+}
+
+.item {
+  display: flex;
+  gap: 1.2em;
+  padding-right: 1.2em;
+}
+
+.separator {
+  opacity: 0.5;
+}
+
+@keyframes tape {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes code-top {
+  0% { clip-path: inset(0 0 50% 0); transform: translateX(rem(-18)); }
+  1.5% { clip-path: inset(0 0 70% 0); transform: translateX(rem(12)); }
+  3% { clip-path: inset(0 0 35% 0); transform: translateX(rem(-8)); }
+  4.5%, 100% { clip-path: inset(0); transform: none; }
+}
+
+@keyframes code-bottom {
+  0% { clip-path: inset(50% 0 0 0); transform: translateX(rem(18)); }
+  1.5% { clip-path: inset(30% 0 0 0); transform: translateX(rem(-12)); }
+  3% { clip-path: inset(65% 0 0 0); transform: translateX(rem(8)); }
+  4.5%, 100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digits::before,
+  .digits::after,
+  .track {
+    animation: none;
+  }
+
+  .digits::after {
+    display: none;
+  }
+}

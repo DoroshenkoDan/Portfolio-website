@@ -1,5 +1,8 @@
 import {NextResponse} from 'next/server';
-import {LOCALE_COOKIE, defaultLocale, hasLocale} from '@/lib/i18n/config';
+import {navigation} from '@/data/navigation';
+import {LOCALE_COOKIE, defaultLocale, hasLocale, localizePath, stripLocale} from '@/lib/i18n/config';
+
+const isPage = (path) => navigation.some(({href}) => href === path);
 
 function getLocale(request) {
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
@@ -18,7 +21,13 @@ function getLocale(request) {
 
 export function proxy(request) {
   const {pathname} = request.nextUrl;
-  if(hasLocale(pathname.split('/')[1])) return;
+  const locale = pathname.split('/')[1];
+
+  if(hasLocale(locale)) {
+    if(isPage(stripLocale(pathname))) return;
+    request.nextUrl.pathname = localizePath(locale, '/404');
+    return NextResponse.rewrite(request.nextUrl);
+  }
 
   request.nextUrl.pathname = `/${getLocale(request)}${pathname === '/' ? '' : pathname}`;
   return NextResponse.redirect(request.nextUrl);

@@ -1,22 +1,14 @@
-import localFont from "next/font/local";
 import {lang} from "next/root-params";
 import Header from "@/components/layout/Header";
 import Intro from "@/components/layout/Intro";
 import PageTransition from "@/components/layout/PageTransition";
 import InlineScript from "@/components/ui/InlineScript";
+import {firaCode} from "@/fonts/firaCode";
 import {locales} from "@/lib/i18n/config";
 import {getDictionary} from "@/lib/i18n/getDictionary";
 import {SITE_URL} from "@/lib/site";
 import Stage from "@/webgl/Stage";
 import "../globals.scss";
-
-const firaCode = localFont({
-  src: "../../fonts/FiraCode-VariableFont_wght.ttf",
-  weight: "300 700",
-  style: "normal",
-  variable: "--font-fira-code",
-  display: "swap",
-});
 
 const INTRO_START = "(function(){try{history.scrollRestoration='manual';scrollTo(0,0)}catch(e){}document.documentElement.dataset.intro=''})()";
 
