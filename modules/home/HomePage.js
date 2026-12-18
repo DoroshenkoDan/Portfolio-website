@@ -9,6 +9,7 @@ import {homeJsonLd, serializeJsonLd} from "@/lib/jsonLd";
 import {pageHeading} from "@/lib/pageMetadata";
 import AboutSection from "@/modules/about";
 import HomeColumns from "./HomeColumns";
+import HomeScrollHint from "./HomeScrollHint";
 import HomeTrack from "./HomeTrack";
 import styles from "./HomePage.module.scss";
 
@@ -34,6 +35,7 @@ export default async function HomePage({ start = "home" }) {
      >
        <HomeColumns story={story} />
      </HomeTrack>
+     <HomeScrollHint />
      <AboutSection />
     </main>
   );

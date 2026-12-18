@@ -1,0 +1,14 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/units" as *;
+
+.hint {
+  position: fixed;
+  inset: auto 0 rem(12);
+  z-index: var(--z-interface);
+  width: max-content;
+  margin-inline: auto;
+
+  @include mobile {
+    display: none;
+  }
+}

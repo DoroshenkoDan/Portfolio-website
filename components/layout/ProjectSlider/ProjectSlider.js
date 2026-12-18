@@ -5,9 +5,11 @@ import ProjectIndex from "@/components/layout/ProjectIndex";
 import ProjectTerminal from "@/components/layout/ProjectTerminal";
 import ProjectTerminalMobile from "@/components/layout/ProjectTerminalMobile";
 import SwipeProgress from "@/components/layout/SwipeProgress";
+import ScrollHint from "@/components/ui/ScrollHint";
 import useStepNavigation from "@/hooks/useStepNavigation";
 import {turnDuration} from "@/webgl/Device/deviceConfig";
 import {getActiveProject, setActiveProject} from "@/webgl/sceneStatus";
+import styles from "./ProjectSlider.module.scss";
 
 export default function ProjectSlider({ labels, items }) {
   const [index, setIndex] = useState(getActiveProject);
@@ -44,6 +46,7 @@ export default function ProjectSlider({ labels, items }) {
       <ProjectIndex items={items} index={index} label={labels.label} onSelect={select} />
       <ProjectTerminalMobile {...shared} labels={labels} open={open} onToggle={() => setOpen((value) => !value)} />
       <SwipeProgress index={index} total={items.length} />
+      <ScrollHint visible={index === 0} onClick={() => step(1)} className={styles.hint} />
     </>
   );
 }

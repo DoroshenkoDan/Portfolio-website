@@ -1,0 +1,73 @@
+@use "../../../app/styles/breakpoints" as *;
+@use "../../../app/styles/units" as *;
+
+.hint {
+  padding: rem(8);
+  border: 0;
+  background: none;
+  color: var(--color-text-strong);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(rem(8));
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+
+  &[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.4s ease 1.5s, transform 0.4s ease 1.5s, visibility 0s 1.5s;
+  }
+}
+
+:global(:root:is([data-intro], [data-page-covered])) .hint {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+.icon {
+  width: rem(44);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  overflow: visible;
+
+  @include mobile {
+    width: rem(24);
+  }
+
+  path {
+    animation: light 1.6s linear infinite paused;
+  }
+
+  path:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  path:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+
+.hint[data-on] path {
+  animation-play-state: running;
+}
+
+@keyframes light {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon path {
+    animation: none;
+  }
+}
