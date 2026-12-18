@@ -8,15 +8,15 @@ import styles from "./HomeScrollHint.module.scss";
 export default function HomeScrollHint() {
   const top = useRef(null);
   const bottom = useRef(null);
-  const [edge, setEdge] = useState(null);
+  const [{edge, visible}, setHint] = useState({edge: "top", visible: false});
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       for(const {target, isIntersecting} of entries) {
         const name = target.dataset.edge;
-        setEdge((current) => {
-          if(isIntersecting) return name;
-          return current === name ? null : current;
+        setHint((current) => {
+          if(isIntersecting) return {edge: name, visible: true};
+          return current.edge === name ? {edge: name, visible: false} : current;
         });
       }
     });
@@ -34,7 +34,7 @@ export default function HomeScrollHint() {
     <>
       <span ref={top} data-edge="top" aria-hidden="true" className={styles.top} />
       <span ref={bottom} data-edge="bottom" aria-hidden="true" className={styles.bottom} />
-      <ScrollHint visible={edge !== null} onClick={next} className={styles.hint} />
+      <ScrollHint visible={visible} onClick={next} className={`${styles.hint} ${edge === "top" ? styles.atTop : ""}`} />
     </>
   );
 }
