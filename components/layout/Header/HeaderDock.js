@@ -4,10 +4,10 @@ import {useLayoutEffect} from "react";
 import {usePathname} from "next/navigation";
 import {stripLocale} from "@/lib/i18n/config";
 
-const COMPACT_ROUTES = ["/about", "/projects", "/contacts"];
+const PROGRESS_ROUTES = ["/"];
 
 export default function HeaderDock({ children, className }) {
-  const compact = COMPACT_ROUTES.includes(stripLocale(usePathname()));
+  const compact = !PROGRESS_ROUTES.includes(stripLocale(usePathname()));
 
   useLayoutEffect(() => {
     const root = document.documentElement;
