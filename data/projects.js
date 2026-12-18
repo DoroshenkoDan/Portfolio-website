@@ -26,6 +26,14 @@ export const projects = [
     github: 'https://github.com/DoroshenkoDan/Remiword',
   },
   {
+    id: 'born2codelab',
+    title: 'Born2CodeLab',
+    ...screens('born2codelab'),
+    site: 'https://born2codelab.com',
+    cookieAccept: 'Accept',
+    github: null,
+  },
+  {
     id: 'marco',
     title: 'Marco',
     ...screens('marco'),
