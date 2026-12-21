@@ -23,7 +23,6 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@gltf-transform/cli": "^4.5.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "sass": "^1.107.1"
