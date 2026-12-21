@@ -1,15 +1,377 @@
+@use "../../app/styles/breakpoints" as *;
 @use "../../app/styles/units" as *;
 
+$top: calc(var(--header-height) + #{rem(64)});
+$top-mobile: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(24)});
+
+$top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
+
 .section {
-  min-height: 100vh;
-  padding: calc(var(--header-height) + rem(48)) rem(32) rem(64);
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+
+  @include mobile {
+    height: calc(100svh - var(--bottom-nav-height));
+  }
 }
 
-.srOnly {
+.slides {
+  height: 100%;
+}
+
+.slide {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  inset: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  transition: opacity 0.45s ease 0.15s, transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) 0.15s, visibility 0s;
+
+  &:not([data-place="active"]) {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s 0.25s;
+  }
+
+  &[data-slide="work"] {
+    mask-image: linear-gradient(transparent #{$top-fade}, #000 calc(#{$top-fade} + #{rem(40)}), #000 calc(100% - #{rem(72)}), transparent);
+  }
+
+  &[data-place="before"] {
+    transform: translateY(rem(-64));
+  }
+
+  &[data-place="after"] {
+    transform: translateY(rem(64));
+  }
+}
+
+.marks {
+  position: absolute;
+  top: 50%;
+  right: rem(20);
+  z-index: 1;
+  display: grid;
+  transform: translateY(-50%);
+
+  @include mobile {
+    right: 0;
+  }
+}
+
+.tick {
+  position: relative;
+  width: rem(28);
+  height: rem(36);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: rem(4);
+    bottom: rem(4);
+    right: rem(12);
+    width: rem(3);
+    background: var(--color-border-strong);
+    transition: background-color 0.2s linear;
+  }
+
+  @include hover {
+    &::before {
+      background: var(--color-text-muted);
+    }
+  }
+
+  &[aria-current]::before {
+    background: var(--color-text-strong);
+  }
+
+  @include mobile {
+    width: rem(24);
+
+    &::before {
+      right: rem(4);
+      width: rem(2);
+    }
+  }
+}
+
+.cover {
+  position: relative;
+  height: 100%;
+  padding: $top rem(32) rem(56);
+  display: flex;
+  flex-direction: column;
+
+  @include mobile {
+    padding: $top-mobile rem(16) rem(76);
+  }
+}
+
+.vertical,
+.horizontal {
+  position: absolute;
+  background: var(--color-border-strong);
+  font-size: rem(13);
+  color: var(--color-text-muted);
+
+  @include mobile {
+    font-size: rem(10.5);
+  }
+}
+
+.axis {
+  position: absolute;
   white-space: nowrap;
+
+  @include touch {
+    display: none;
+  }
+}
+
+.vertical {
+  top: 0;
+  bottom: 0;
+  left: 47%;
+  width: 1px;
+
+  .axis {
+    bottom: rem(20);
+    right: rem(10);
+  }
+
+  @include mobile {
+    left: 72%;
+
+    .axis {
+      bottom: rem(120);
+    }
+  }
+}
+
+.horizontal {
+  left: 0;
+  right: 0;
+  top: 66%;
+  height: 1px;
+
+  .axis {
+    right: rem(32);
+    bottom: rem(6);
+  }
+
+  @include mobile {
+    top: 44%;
+
+    .axis {
+      right: rem(16);
+    }
+  }
+}
+
+.mark {
+  margin: 0;
+  font-size: rem(16);
+  color: var(--color-text-muted);
+
+  @include mobile {
+    font-size: rem(12);
+  }
+}
+
+.name {
+  position: relative;
+  z-index: 1;
+  margin: rem(28) 0 0;
+  font-size: rem(212);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+
+  span {
+    display: block;
+    width: max-content;
+    margin-left: -0.06em;
+  }
+
+  .last {
+    margin-left: 0.5em;
+  }
+
+  @include mobile {
+    margin-top: rem(16);
+    font-size: 16.4vw;
+
+    .last {
+      margin-left: -0.06em;
+    }
+  }
+}
+
+.role {
+  margin: auto 0 0;
+  font-size: rem(32);
+  line-height: 1.3;
+
+  span {
+    display: block;
+  }
+
+  @include mobile {
+    margin-top: rem(20);
+    font-size: rem(18);
+  }
+}
+
+.statement,
+.work {
+  position: relative;
+  width: 48vw;
+  padding-left: rem(32);
+
+  @include mobile {
+    width: auto;
+    padding-inline: rem(16);
+  }
+}
+
+.statement {
+  min-height: 100%;
+  padding-block: calc(#{$top} + #{rem(24)}) rem(120);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: rem(80);
+
+  @include mobile {
+    padding-block: $top-mobile rem(32);
+    gap: rem(32);
+  }
+}
+
+.workTitle,
+.big {
+  margin: 0;
+  font-size: rem(112);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  color: var(--color-text-strong);
+
+  @include mobile {
+    font-size: 11vw;
+  }
+}
+
+.workTitle {
+  margin-bottom: rem(56);
+
+  @include mobile {
+    margin-bottom: rem(24);
+  }
+}
+
+.big span {
+  display: block;
+  white-space: nowrap;
+}
+
+.facts {
+  margin: 0 0 0 auto;
+  width: 62%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: rem(28);
+  font-size: rem(15);
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: rem(4) 0 0;
+    text-wrap: balance;
+  }
+
+  @include mobile {
+    width: auto;
+    margin-left: 20%;
+    grid-template-columns: 1fr;
+    gap: rem(16);
+    font-size: rem(13);
+  }
+}
+
+.work {
+  padding-block: calc(#{$top} + #{rem(24)}) rem(120);
+
+  @include mobile {
+    padding-block: calc(#{$top-mobile} + #{rem(24)}) rem(80);
+  }
+}
+
+.services {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service {
+  padding: rem(20) 0 rem(24);
+  display: grid;
+  grid-template-columns: rem(120) 1fr;
+  align-items: baseline;
+  border-top: 1px solid var(--color-border);
+
+  @include mobile {
+    padding: rem(14) 0 rem(16);
+    grid-template-columns: rem(44) 1fr;
+  }
+}
+
+.number {
+  font-size: rem(15);
+  color: var(--color-text-muted);
+
+  @include mobile {
+    font-size: rem(12);
+  }
+}
+
+.serviceName {
+  margin: 0;
+  font-size: rem(36);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--color-text-strong);
+
+  @include mobile {
+    font-size: rem(20);
+  }
+}
+
+.detail {
+  grid-column: 2;
+  margin: rem(8) 0 0;
+  font-size: rem(15);
+  color: var(--color-text-muted);
+
+  @include mobile {
+    font-size: rem(13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide:not([data-place="active"]) {
+    transform: none;
+    transition: none;
+  }
 }

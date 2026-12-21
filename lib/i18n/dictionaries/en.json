@@ -131,26 +131,18 @@
     ]
   },
   "about": {
-    "whoami": [
-      {
-        "name": "name",
-        "text": "Daniil Doroshenko · Dor-Dan"
-      },
-      {
-        "name": "role",
-        "text": "frontend / full-stack developer"
-      },
-      {
-        "name": "experience",
-        "text": "4+ years, since 2022"
-      },
+    "mark": "About me",
+    "role": "Frontend / full-stack developer",
+    "statement": [
+      "4+ years",
+      "turning ideas",
+      "into digital",
+      "products."
+    ],
+    "facts": [
       {
         "name": "domains",
         "text": "tourism, finance, security, e-commerce"
-      },
-      {
-        "name": "scope",
-        "text": "requirements, architecture, UI/UX in Figma, frontend, Node.js, CMS / CRM, SEO, deploy"
       },
       {
         "name": "work",
@@ -159,8 +151,13 @@
       {
         "name": "languages",
         "text": "Ukrainian, English B2, Polish A2"
+      },
+      {
+        "name": "location",
+        "text": "Kyiv, Ukraine"
       }
     ],
+    "work": "What I do",
     "services": [
       {
         "name": "product frontend",
@@ -214,7 +211,6 @@
         "name": "support / scaling",
         "text": "updates, bug fixes, new features after launch"
       }
-    ],
-    "contact": "write to me"
+    ]
   }
 }

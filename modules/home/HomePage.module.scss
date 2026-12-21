@@ -6,6 +6,15 @@
   padding: rem(64) rem(32);
   display: flex;
   flex-direction: column;
+
+  &[data-mode="about"] {
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+:global(:root:has(main[data-mode="about"])) {
+  overscroll-behavior-y: none;
 }
 
 .hud {
@@ -80,46 +89,4 @@
   border-radius: rem(8);
   font-size: rem(12);
   font-weight: 300;
-}
-
-.pull {
-  --pull: 0;
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(24)});
-  left: 50%;
-  z-index: var(--z-interface);
-  display: flex;
-  align-items: center;
-  gap: rem(10);
-  padding: rem(8) rem(12);
-  font-size: rem(11);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-strong);
-  background: color-mix(in srgb, var(--color-bg-black) 70%, transparent);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, #{rem(-8)});
-  transition: opacity 0.2s ease, transform 0.2s ease;
-
-  &[data-on] {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.pullBar {
-  position: relative;
-  width: rem(96);
-  height: rem(4);
-  background: var(--color-border);
-}
-
-.pullFill {
-  position: absolute;
-  inset: 0;
-  background: var(--color-text-strong);
-  transform: scaleX(var(--pull));
-  transform-origin: left;
 }

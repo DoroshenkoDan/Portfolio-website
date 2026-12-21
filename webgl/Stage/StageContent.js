@@ -21,7 +21,7 @@ export default function StageContent({pathname}) {
         {AVATAR_ROUTES.includes(stripLocale(pathname)) && (
           <Suspense fallback={null}>
             <AvatarModel/>
-            <AsciiHead/>
+            <AsciiHead mobileFade={0.13}/>
           </Suspense>
         )}
         {/* its own boundary: the figure doesn't wait for the font */}

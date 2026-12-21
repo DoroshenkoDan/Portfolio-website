@@ -1,9 +1,9 @@
 import {useEffect, useMemo, useRef} from 'react';
 import {useFrame, useThree} from '@react-three/fiber';
 import {useFBO, useGLTF} from '@react-three/drei';
-import {AmbientLight, Color, DirectionalLight, MathUtils, Matrix4, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Scene} from 'three';
+import {AmbientLight, Color, DirectionalLight, LinearFilter, MathUtils, Matrix4, MeshLambertMaterial, PerspectiveCamera, Scene} from 'three';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import {getTransition} from '@/webgl/sceneStatus';
+import {getAboutSlide, getTransition} from '@/webgl/sceneStatus';
 import {asciiHeadFragment, asciiHeadVertex} from '@/webgl/shaders/asciiHead';
 import {asciiHeadConfig} from './asciiHeadConfig';
 
@@ -30,8 +30,10 @@ const bendChunk = /* glsl */ `
   }
 `;
 
-function bendMaterial(uniforms) {
-  const material = new MeshLambertMaterial({color: '#ffffff'});
+// The material doesn't draw a finished color but two values the symbols are built from: red is the light falling on
+// the spot, green is how light its own color is (white hoodie, black jacket), read from the model's texture.
+function bendMaterial(uniforms, map) {
+  const material = new MeshLambertMaterial({color: '#ffffff', map});
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -43,12 +45,20 @@ function bendMaterial(uniforms) {
         // the nod pivots on the neck, the turn on the figure's vertical axis
         vec3 neck = vec3(0.0, uNeck.x, 0.0);
         transformed = bendAt(position.y) * (transformed - neck) + neck;`);
+    shader.fragmentShader = shader.fragmentShader
+      // the texture is kept out of the lighting, so the two values stay apart
+      .replace('#include <map_fragment>', `
+        float ownTone = pow(dot(texture2D(map, vMapUv).rgb, vec3(0.299, 0.587, 0.114)), 1.0 / 2.2);`)
+      .replace('#include <opaque_fragment>', `
+        gl_FragColor = vec4(dot(outgoingLight, vec3(0.299, 0.587, 0.114)), ownTone, 0.0, 1.0);`)
+      .replace('#include <tonemapping_fragment>', '')
+      .replace('#include <colorspace_fragment>', '');
   };
   return material;
 }
 
-// the bust on its own little stage: a plain white copy of the avatar under soft light, so the shading alone tells the
-// symbols how dense to be; built outside React's render and driven every frame through the ref
+// the bust on its own little stage: a copy of the avatar under soft light, drawn as light and tone values for the
+// symbols (see bendMaterial); built outside React's render and driven every frame through the ref
 function buildStage(source) {
   const {aim, distance, fov, neck, blend} = asciiHeadConfig;
   const uniforms = {
@@ -68,7 +78,7 @@ function buildStage(source) {
     child.position.set(0, 0, 0);
     child.quaternion.identity();
     child.scale.set(1, 1, 1);
-    child.material = bendMaterial(uniforms);
+    child.material = bendMaterial(uniforms, child.material.map);
     disposables.push(child.geometry, child.material);
   });
   model.traverse((child) => {
@@ -95,23 +105,25 @@ function buildStage(source) {
   return {scene, camera, uniforms, disposables, yaw: 0, pitch: 0, time: 0};
 }
 
-// The about section's head: the avatar's bust drawn with the site's symbols. It is rendered into a texture with one
-// pixel per symbol cell, then a flat square over the scene turns every pixel into a symbol (see shaders/asciiHead.js).
+// The about section's head: the avatar's bust drawn with the site's symbols. It is rendered into a texture with two
+// by two pixels per symbol cell, then a flat square over the scene turns every cell into a symbol (see shaders/asciiHead.js).
 // The square stands on the bottom edge of the screen; the head sways and turns toward the cursor, the body barely
 // follows. It shows only on the about section, coming in as the flood clears.
-export default function AsciiHead() {
+// mobileFade dims it on phones on every slide but the first, where the page text runs over it.
+export default function AsciiHead({mobileFade = 1}) {
   const {scene} = useGLTF('/models/Colored.glb');
   const size = useThree((state) => state.size);
   const mobile = useMediaQuery(MOBILE_QUERY);
   const stage = useRef(null);
   const square = useRef();
+  const fade = useRef(1);
 
   const layout = mobile ? asciiHeadConfig.mobile : asciiHeadConfig.desktop;
   const side = mobile
     ? Math.min(size.width * layout.side, size.height * layout.maxHeight)
     : size.height * layout.side;
   const grid = Math.max(8, Math.round(side / layout.cell));
-  const target = useFBO(grid, grid, {minFilter: NearestFilter, magFilter: NearestFilter});
+  const target = useFBO(grid * 2, grid * 2, {minFilter: LinearFilter, magFilter: LinearFilter});
 
   useEffect(() => {
     stage.current = buildStage(scene);
@@ -126,6 +138,8 @@ export default function AsciiHead() {
     uMap: {value: null},
     uGrid: {value: 1},
     uColor: {value: new Color(asciiHeadConfig.color)},
+    uShades: {value: asciiHeadConfig.shades},
+    uRelief: {value: asciiHeadConfig.relief},
     uFade: {value: 0},
     uTime: {value: 0},
   }), []);
@@ -136,10 +150,13 @@ export default function AsciiHead() {
     const {flood, reveal} = getTransition();
     // on the about section the flood is full and cleared away (both 1); the head comes in as it clears
     const shown = flood >= 1 ? reveal : 0;
+    const wasVisible = square.current.visible;
     square.current.visible = shown > 0;
     if(!square.current.visible) return;
 
-    const {sway, swaySpeed, follow, body, damping} = asciiHeadConfig;
+    const {sway, swaySpeed, follow, body, damping, fadeDamping} = asciiHeadConfig;
+    const fadeTo = mobile && getAboutSlide() > 0 ? mobileFade : 1;
+    fade.current = wasVisible ? MathUtils.damp(fade.current, fadeTo, fadeDamping, delta) : fadeTo;
     rig.time += delta;
     rig.yaw = MathUtils.damp(rig.yaw, pointer.x * follow.y, damping, delta);
     rig.pitch = MathUtils.damp(rig.pitch, -pointer.y * follow.x, damping, delta);
@@ -163,7 +180,7 @@ export default function AsciiHead() {
     material.uniforms.uRect.value = [layout.centerX * 2 - 1, side / size.height - 1, side / size.width, side / size.height];
     material.uniforms.uMap.value = target.texture;
     material.uniforms.uGrid.value = grid;
-    material.uniforms.uFade.value = shown;
+    material.uniforms.uFade.value = shown * fade.current;
     material.uniforms.uTime.value += delta;
   });
 

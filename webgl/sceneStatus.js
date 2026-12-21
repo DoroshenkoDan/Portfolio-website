@@ -65,6 +65,15 @@ export function setActiveProject(index) {
   activeProject = index;
 }
 
+// the slide open on the about section; the head reads it every frame
+let aboutSlide = 0;
+
+export const getAboutSlide = () => aboutSlide;
+
+export function setAboutSlide(index) {
+  aboutSlide = index;
+}
+
 export function subscribeAngle(listener) {
   angleListeners.add(listener);
   listener(angle);
