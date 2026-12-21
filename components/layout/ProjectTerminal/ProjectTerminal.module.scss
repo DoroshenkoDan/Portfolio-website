@@ -7,9 +7,9 @@
   top: 27%;
   left: max(rem(32), 15%);
   z-index: var(--z-interface);
-  width: rem(360);
+  width: min(25em, 36vw);
   padding: rem(14) rem(16);
-  font-size: rem(11);
+  font-size: text(15, 11);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -25,7 +25,7 @@
 .head {
   margin: 0 0 rem(12);
   padding-bottom: rem(10);
-  font-size: rem(12);
+  font-size: text(13, 10);
   letter-spacing: 0.02em;
   text-transform: none;
   color: var(--color-text-muted);
@@ -43,7 +43,7 @@
   align-items: baseline;
   gap: rem(8);
   margin: 0;
-  font-size: rem(16);
+  font-size: text(20, 14);
   font-weight: 600;
   color: var(--color-text-strong);
   animation: type 0.4s steps(24) both;
@@ -57,7 +57,6 @@
 
 .description {
   margin: 0;
-  font-size: rem(14);
   font-weight: 400;
   letter-spacing: 0.02em;
   line-height: 1.5;

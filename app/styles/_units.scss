@@ -9,6 +9,10 @@ $scale-max: 2;
   @return math.div($px, 16) * 1rem;
 }
 
+@function text($px, $min) {
+  @return max(#{rem($px)}, #{$min * 1px});
+}
+
 @mixin fluid-root {
   font-size: clamp(
     #{16px * $scale-min},

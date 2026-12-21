@@ -15,7 +15,7 @@
   // a dark backing, so the label stays readable over bright country outlines
   background: color-mix(in srgb, var(--color-bg-black) 78%, transparent);
   font-family: var(--font-mono);
-  font-size: rem(12);
+  font-size: text(12, 11);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.3;

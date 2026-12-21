@@ -8,9 +8,9 @@
   top: calc(rem(16) + var(--header-height) + rem(16));
   left: max(rem(32), calc((100% - var(--container-max-width)) / 2 + rem(32)));
   z-index: var(--z-interface);
-  width: rem(320);
+  width: min(26em, 28vw);
   padding: rem(14) rem(16);
-  font-size: rem(11);
+  font-size: text(12, 9);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -76,8 +76,8 @@
 
 .caret {
   display: block;
-  width: rem(7);
-  height: rem(12);
+  width: 0.64em;
+  height: 1.1em;
   margin-top: rem(8);
   background: var(--color-text-muted);
   animation: blink 1.1s steps(1) infinite;

@@ -8,12 +8,12 @@
   bottom: rem(32);
   z-index: var(--z-interface);
   isolation: isolate;
-  width: rem(320);
+  width: min(26em, 28vw);
   padding: rem(16);
   display: flex;
   flex-direction: column;
   gap: rem(14);
-  font-size: rem(11);
+  font-size: text(12, 9);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.4;

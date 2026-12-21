@@ -7,13 +7,13 @@
   top: rem(16);
   right: max(rem(32), calc((100% - var(--container-max-width)) / 2 + rem(32)));
   z-index: var(--z-interface);
-  width: rem(320);
+  width: min(26em, 28vw);
   height: min(rem(460), calc(100vh - rem(32) - rem(32) - rem(160)));
   padding: rem(16);
   display: flex;
   flex-direction: column;
   gap: 0;
-  font-size: rem(11);
+  font-size: text(12, 9);
   font-weight: 500;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -54,7 +54,7 @@
 
 .group {
   display: grid;
-  grid-template-columns: rem(112) 1fr;
+  grid-template-columns: 9.8em 1fr;
   gap: rem(12);
 }
 

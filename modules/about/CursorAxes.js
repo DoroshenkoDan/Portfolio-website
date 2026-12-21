@@ -14,6 +14,7 @@ export default function CursorAxes({ active = true }) {
   useEffect(() => {
     if(!active) return undefined;
     const onMove = (event) => {
+      if(!x.current || !y.current) return;
       if(event.pointerType === "touch") return;
       x.current.textContent = format(event.clientX);
       y.current.textContent = format(event.clientY);

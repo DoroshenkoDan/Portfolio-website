@@ -115,7 +115,7 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
 .horizontal {
   position: absolute;
   background: var(--color-border-strong);
-  font-size: rem(13);
+  font-size: text(13, 10);
   color: var(--color-text-muted);
 
   @include mobile {
@@ -167,18 +167,20 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
     top: 44%;
 
     .axis {
+      top: rem(6);
       right: rem(16);
+      bottom: auto;
     }
   }
 }
 
 .mark {
   margin: 0;
-  font-size: rem(16);
+  font-size: text(16, 13);
   color: var(--color-text-muted);
 
   @include mobile {
-    font-size: rem(12);
+    font-size: rem(13);
   }
 }
 
@@ -186,7 +188,7 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
   position: relative;
   z-index: 1;
   margin: rem(28) 0 0;
-  font-size: rem(212);
+  font-size: rem(176);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.055em;
@@ -215,7 +217,7 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
 
 .role {
   margin: auto 0 0;
-  font-size: rem(32);
+  font-size: rem(28);
   line-height: 1.3;
 
   span {
@@ -223,8 +225,12 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
   }
 
   @include mobile {
-    margin-top: rem(20);
-    font-size: rem(18);
+    position: absolute;
+    top: max(calc(44% - 1.3em - #{rem(12)}), calc(#{$top-mobile} + #{rem(40)} + 30.2vw));
+    right: rem(16);
+    margin: 0;
+    font-size: min(#{rem(18)}, 4.8vw);
+    white-space: nowrap;
   }
 }
 
@@ -257,14 +263,14 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
 .workTitle,
 .big {
   margin: 0;
-  font-size: rem(112);
+  font-size: rem(84);
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.065em;
   color: var(--color-text-strong);
 
   @include mobile {
-    font-size: 11vw;
+    font-size: 10vw;
   }
 }
 
@@ -287,7 +293,7 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: rem(28);
-  font-size: rem(15);
+  font-size: text(16, 13);
 
   dt {
     color: var(--color-text-muted);
@@ -299,11 +305,12 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
   }
 
   @include mobile {
-    width: auto;
-    margin-left: 20%;
+    width: rem(256);
+    max-width: 100%;
+    margin-block: auto;
     grid-template-columns: 1fr;
     gap: rem(16);
-    font-size: rem(13);
+    font-size: rem(14);
   }
 }
 
@@ -336,35 +343,35 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
 }
 
 .number {
-  font-size: rem(15);
+  font-size: text(16, 13);
   color: var(--color-text-muted);
 
   @include mobile {
-    font-size: rem(12);
+    font-size: rem(13);
   }
 }
 
 .serviceName {
   margin: 0;
-  font-size: rem(36);
+  font-size: rem(28);
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.04em;
   color: var(--color-text-strong);
 
   @include mobile {
-    font-size: rem(20);
+    font-size: rem(18);
   }
 }
 
 .detail {
   grid-column: 2;
   margin: rem(8) 0 0;
-  font-size: rem(15);
+  font-size: text(16, 13);
   color: var(--color-text-muted);
 
   @include mobile {
-    font-size: rem(13);
+    font-size: rem(14);
   }
 }
 

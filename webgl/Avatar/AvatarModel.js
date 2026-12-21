@@ -146,7 +146,7 @@ return (
       ref={ref}
       object={model}
       position={mobile ? avatarConfig.position.mobile : avatarConfig.position.desktop}
-      scale={0.7}
+      scale={mobile ? avatarConfig.scale.mobile : avatarConfig.scale.desktop}
       onPointerOver={lamp ? () => { lampOn.current = true; setLampOn(true); } : undefined}
       onPointerOut={lamp ? () => { lampOn.current = false; setLampOn(false); } : undefined}
     />

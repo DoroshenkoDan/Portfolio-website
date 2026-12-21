@@ -1,6 +1,8 @@
 export const avatarConfig = {
   // where the figure stands, in scene units (the camera sees about 1.4 in height)
-  position: {desktop: [0, -0.44, 0], mobile: [0, -0.47, 0]},
+  position: {desktop: [0, -0.49, 0], mobile: [0, -0.49, 0]},
+  // how big it is: its height in scene units
+  scale: {desktop: 0.84, mobile: 0.79},
   rotation: {
     // the turn comes from the scroll alone, so the same scroll position always shows the same pose
     turns: 2,
