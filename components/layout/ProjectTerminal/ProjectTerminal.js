@@ -11,7 +11,7 @@ export default function ProjectTerminal({ project, links, active, onSelect }) {
       <div key={project.id} aria-live="polite" className={styles.body}>
         <p className={styles.line}>
           <span aria-hidden="true" className={styles.mark}>&gt;</span>
-          <span className={styles.name}>{project.title}</span>
+          <span>{project.title}</span>
         </p>
         <TypedText text={project.description} delay={START_DELAY} className={styles.description} />
         <CommandLinks links={links} active={active} onSelect={onSelect} className={styles.links} />

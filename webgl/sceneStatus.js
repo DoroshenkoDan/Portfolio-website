@@ -80,24 +80,6 @@ export function subscribeAngle(listener) {
   return () => angleListeners.delete(listener);
 }
 
-// where the visitor roughly is ({lat, lon, country, source}): set by the contacts page
-// from the hosting's IP lookup, or from the browser's time zone when there is none
-let visitor = null;
-const visitorListeners = new Set();
-
-export const getVisitor = () => visitor;
-
-export function setVisitor(next) {
-  visitor = next;
-  visitorListeners.forEach((listener) => listener());
-}
-
-export function subscribeVisitor(listener) {
-  visitorListeners.add(listener);
-  return () => visitorListeners.delete(listener);
-}
-
-
 // how far the home page story has gone (see webgl/storyConfig.js): written by the page on scroll,
 // read by the scene every frame, so a plain value is enough; 0 on every other page
 let storyProgress = 0;

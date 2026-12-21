@@ -8,6 +8,3 @@ export const storyConfig = {
   // to the other part underneath them, and they clear away
   transition: {fill: 0.8, clear: 0.8},
 };
-
-// how far along a stage is, 0 before it starts and 1 once it is over
-export const stage = (progress, [from, to]) => Math.min(1, Math.max(0, (progress - from) / (to - from)));

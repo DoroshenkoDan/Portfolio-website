@@ -10,9 +10,6 @@
 
   --color-bg: var(--palette-dark-950);
   --color-bg-black: var(--palette-black);
-  --color-surface: var(--palette-dark-900);
-  --color-surface-raised: var(--palette-dark-800);
-  --color-surface-hover: var(--palette-dark-700);
 
   --color-border: var(--palette-gray-600);
   --color-border-strong: var(--palette-gray-500);
@@ -28,9 +25,6 @@
   --color-accent-soft: #{color.change(palette("purple-500"), $alpha: 0.14)};
 
   --color-accent-2: var(--palette-blue-500);
-  --color-accent-2-hover: var(--palette-blue-300);
-  --color-accent-2-strong: var(--palette-blue-600);
-  --color-accent-2-soft: #{color.change(palette("blue-500"), $alpha: 0.14)};
 
   --color-selection: var(--color-accent-soft);
   --color-focus: var(--palette-blue-300);
