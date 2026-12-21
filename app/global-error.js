@@ -10,7 +10,7 @@ export default function GlobalError({ retry }) {
     <html lang="en" className={firaCode.variable}>
       <body>
         <title>{errorTexts.en.title}</title>
-        <ErrorScreen backdrop code="500" texts={errorTexts.en} homeHref="/" onRetry={() => retry()} />
+        <ErrorScreen backdrop code="500" texts={errorTexts.en} onRetry={() => retry()} />
       </body>
     </html>
   );
