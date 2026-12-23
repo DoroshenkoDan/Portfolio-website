@@ -19,22 +19,24 @@ const lampDir = new Vector3();
 
 // Phones get the figure without the UV lamp: there is no cursor to aim it, and skipping it
 // leaves out the print textures, the lamp shader in every material and the raycast every frame.
-export default function AvatarModel({texture = true}) {
+export default function AvatarModel({shown = true, texture = true}) {
   const mobile = useMediaQuery(MOBILE_QUERY);
-  return mobile ? <AvatarFigure texture={texture} mobile/> : <LampAvatar texture={texture}/>;
+  return mobile ? <AvatarFigure shown={shown} texture={texture} mobile/> : <LampAvatar shown={shown} texture={texture}/>;
 }
 
 // the print pictures are loaded only where the lamp can reveal them
-function LampAvatar({texture}) {
+function LampAvatar({shown, texture}) {
   const images = useTexture(printImages);
-  return <AvatarFigure texture={texture} images={images}/>;
+  return <AvatarFigure shown={shown} texture={texture} images={images}/>;
 }
 
-function AvatarFigure({texture, images = null, mobile = false}) {
+function AvatarFigure({shown, texture, images = null, mobile = false}) {
   const {scene} = useGLTF('/models/Colored.glb');
   const lamp = images !== null;
   const ref = useRef();
   const spot = useRef();
+  // the cursor stays over the hidden figure on other pages, so the lamp waits for the figure to show again
+  const hovered = useRef(false);
   const lampOn = useRef(false);
   const fade = useRef('idle');
 
@@ -87,8 +89,10 @@ function AvatarFigure({texture, images = null, mobile = false}) {
 
 
 useFrame(({viewport}, delta) => {
-  const {flood} = getTransition();
-  updateDissolve(ref.current.userData.dissolve, getStoryProgress(), flood, delta, viewport.dpr);
+  const {flood, reveal} = getTransition();
+  // the figure comes back with the clearing, the same way it left with the filling
+  const spread = flood >= 1 ? 1 - reveal : flood;
+  updateDissolve(ref.current.userData.dissolve, getStoryProgress(), spread, delta, viewport.dpr);
 
   // the intro's hand-over: the figure fades in with the page. Its materials are see-through only for that moment,
   // and go back to solid once it is done, so the rest of the time they draw as before
@@ -106,8 +110,13 @@ useFrame(({viewport}, delta) => {
     });
     fade.current = solid ? 'done' : 'running';
   }
-  // once the symbols cover the screen the figure is gone, so it stops being drawn at all
-  ref.current.visible = flood < 1;
+  // off its own page, or once the symbols cover the screen, the figure isn't drawn at all
+  ref.current.visible = shown && spread < 1;
+  const lit = lamp && shown && hovered.current;
+  if(lit !== lampOn.current) {
+    lampOn.current = lit;
+    setLampOn(lit);
+  }
 });
 
 useFrame(({raycaster, pointer, camera}, delta) => {
@@ -147,8 +156,8 @@ return (
       object={model}
       position={mobile ? avatarConfig.position.mobile : avatarConfig.position.desktop}
       scale={mobile ? avatarConfig.scale.mobile : avatarConfig.scale.desktop}
-      onPointerOver={lamp ? () => { lampOn.current = true; setLampOn(true); } : undefined}
-      onPointerOut={lamp ? () => { lampOn.current = false; setLampOn(false); } : undefined}
+      onPointerOver={lamp ? () => { hovered.current = true; } : undefined}
+      onPointerOut={lamp ? () => { hovered.current = false; } : undefined}
     />
     {/* UV lamp: a narrow cone with a very soft edge and no distance falloff */}
     {lamp && (

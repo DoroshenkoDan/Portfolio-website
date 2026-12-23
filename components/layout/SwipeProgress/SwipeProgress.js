@@ -11,7 +11,7 @@ export default function SwipeProgress({ index, total }) {
   return (
     <div className={styles.progress}>
       <span aria-hidden="true" className={styles.hint}>
-        <span className={styles.word}>Swipe</span>
+        <span className={styles.word}>Scroll</span>
         <span className={styles.arrow}>&gt;</span>
       </span>
       <span aria-hidden="true" className={styles.cells}>

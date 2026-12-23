@@ -120,24 +120,14 @@ export function subscribeStoryText(listener) {
   return () => storyTextListeners.delete(listener);
 }
 
-// the move between the home story and the about section (see modules/home/HomeTrack.js): flood 0..1 fills the screen
-// with symbols, reveal 0..1 clears them; both 0 on the home story, both 1 on the about section
+// the symbol flood between two pages (see components/layout/PageTransition): flood 0..1 fills the screen from its
+// edges to the center, reveal 0..1 clears it from the center outward; both 0 while a page is open
 let transition = {flood: 0, reveal: 0};
 
 export const getTransition = () => transition;
 
 export function setTransition(flood, reveal) {
   transition = {flood, reveal};
-}
-
-// the same symbol flood, played between any two pages (see components/layout/PageTransition): while it runs it
-// takes over from the home page's own move
-let pageTransition = {active: false, flood: 0, reveal: 0};
-
-export const getPageTransition = () => pageTransition;
-
-export function setPageTransition(active, flood, reveal) {
-  pageTransition = {active, flood, reveal};
 }
 
 // the contacts page icon (see webgl/ContactIcon): the icon of the contact chosen in the terminal ({path, stroke},

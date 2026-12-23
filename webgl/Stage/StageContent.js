@@ -8,7 +8,7 @@ import HiddenDuringIntro from './HiddenDuringIntro';
 import ContactIcon from '@/webgl/ContactIcon/ContactIcon';
 import StoryText from '@/webgl/Story/StoryText';
 
-// the home page and the about section are one page (the address follows the scroll), so both keep the avatar
+// the avatar and the about head stay ready on both routes, so moving between them doesn't have to build either one
 const AVATAR_ROUTES = ['/', '/about'];
 
 // what the canvas shows on each route: the background is always there
@@ -20,8 +20,8 @@ export default function StageContent({pathname}) {
       <HiddenDuringIntro>
         {AVATAR_ROUTES.includes(stripLocale(pathname)) && (
           <Suspense fallback={null}>
-            <AvatarModel/>
-            <AsciiHead mobileFade={0.13}/>
+            <AvatarModel shown={stripLocale(pathname) === '/'}/>
+            <AsciiHead shown={stripLocale(pathname) === '/about'} mobileFade={0.13}/>
           </Suspense>
         )}
         {/* its own boundary: the figure doesn't wait for the font */}

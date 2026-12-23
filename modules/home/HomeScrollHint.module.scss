@@ -31,8 +31,3 @@
     inset: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(24)}) 0 auto;
   }
 }
-
-:global(:root[data-hud-hidden]) .hint {
-  visibility: hidden;
-  transition: none;
-}

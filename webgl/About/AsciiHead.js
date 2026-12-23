@@ -108,9 +108,9 @@ function buildStage(source) {
 // The about section's head: the avatar's bust drawn with the site's symbols. It is rendered into a texture with two
 // by two pixels per symbol cell, then a flat square over the scene turns every cell into a symbol (see shaders/asciiHead.js).
 // The square stands on the bottom edge of the screen; the head sways and turns toward the cursor, the body barely
-// follows. It shows only on the about section, coming in as the flood clears.
+// follows. It shows only on the about page, coming in as the flood clears.
 // mobileFade dims it on phones on every slide but the first, where the page text runs over it.
-export default function AsciiHead({mobileFade = 1}) {
+export default function AsciiHead({shown: onPage, mobileFade = 1}) {
   const {scene} = useGLTF('/models/Colored.glb');
   const size = useThree((state) => state.size);
   const mobile = useMediaQuery(MOBILE_QUERY);
@@ -148,8 +148,9 @@ export default function AsciiHead({mobileFade = 1}) {
     const rig = stage.current;
     if(!rig || !square.current) return;
     const {flood, reveal} = getTransition();
-    // on the about section the flood is full and cleared away (both 1); the head comes in as it clears
-    const shown = flood >= 1 ? reveal : 0;
+    // under a full flood the head comes in as the symbols clear; the rest of the time it is simply there
+    const light = flood >= 1 ? reveal : 1;
+    const shown = onPage ? light : 0;
     const wasVisible = square.current.visible;
     square.current.visible = shown > 0;
     if(!square.current.visible) return;

@@ -1,7 +1,8 @@
 "use client";
 
-import {useCallback, useEffect, useRef, useState} from "react";
-import {setAboutSlider} from "@/lib/aboutSlider";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import usePageEdges from "@/hooks/usePageEdges";
+import {createWheelSwipe, isSideways} from "@/lib/wheelSwipe";
 import {setAboutSlide} from "@/webgl/sceneStatus";
 
 const LOCK = 700;
@@ -31,12 +32,31 @@ export default function useSlides(total) {
     setIndex(next);
   }, [total]);
 
+  const edges = useMemo(() => {
+    const at = (position, direction) => current.current === position
+      && performance.now() >= lockedUntil.current
+      && !canScroll(root.current.children[position], direction);
+    return {
+      atStart: () => at(0, -1),
+      atEnd: () => at(total - 1, 1),
+      enter(side) {
+        const next = side === "end" ? total - 1 : 0;
+        const slide = root.current.children[next];
+        show(next);
+        slide.scrollTop = side === "end" ? slide.scrollHeight : 0;
+      },
+    };
+  }, [show, total]);
+
+  usePageEdges(edges);
+
   useEffect(() => setAboutSlide(index), [index]);
 
   useEffect(() => {
     const html = document.documentElement;
-    let lastWheel = 0;
-    let held = false;
+    const startsSwipe = createWheelSwipe(WHEEL_GAP);
+    let queued = 0;
+    let scrolling = false;
     let touch = null;
 
     const live = () => root.current.getClientRects().length > 0 && !("pageCovered" in html.dataset) && !("intro" in html.dataset);
@@ -46,24 +66,26 @@ export default function useSlides(total) {
     };
 
     const onWheel = (event) => {
+      if(event.ctrlKey || isSideways(event)) return;
       const now = performance.now();
-      const fresh = now - lastWheel > WHEEL_GAP;
-      lastWheel = now;
-      if(fresh) held = false;
-      if(live() && (held || now < lockedUntil.current)) {
-        held = true;
-        event.preventDefault();
-        return;
+      if(startsSwipe(event.deltaY, event.timeStamp)) {
+        queued = Math.sign(event.deltaY);
+        scrolling = false;
       }
-      if(!fresh) return;
-      if(Math.abs(event.deltaY) <= 2) return;
-      const direction = Math.sign(event.deltaY);
-      if(canScroll(slide(), direction)) return;
-      step(direction);
-      held = performance.now() < lockedUntil.current;
+      if(!live()) return;
+      if(queued && now >= lockedUntil.current) {
+        scrolling = canScroll(slide(), queued);
+        if(!scrolling) step(queued);
+        queued = 0;
+      }
+      if(!scrolling) event.preventDefault();
     };
 
     const onTouchStart = (event) => {
+      if(event.touches.length > 1) {
+        touch = null;
+        return;
+      }
       const {clientX, clientY} = event.touches[0];
       touch = {x: clientX, y: clientY, down: canScroll(slide(), 1), up: canScroll(slide(), -1)};
     };
@@ -73,11 +95,7 @@ export default function useSlides(total) {
       touch = null;
       const dx = x - event.changedTouches[0].clientX;
       const dy = y - event.changedTouches[0].clientY;
-      if(Math.abs(dx) > Math.abs(dy)) {
-        if(Math.abs(dx) > SWIPE_MIN) step(Math.sign(dx));
-      } else if(Math.abs(dy) > SWIPE_MIN && !(dy > 0 ? down : up)) {
-        step(Math.sign(dy));
-      }
+      if(Math.abs(dy) > SWIPE_MIN && Math.abs(dy) > Math.abs(dx) && !(dy > 0 ? down : up)) step(Math.sign(dy));
     };
 
     const onKey = (event) => {
@@ -94,13 +112,11 @@ export default function useSlides(total) {
       }
     };
 
-    setAboutSlider({first: () => show(0)});
     window.addEventListener("wheel", onWheel, {passive: false});
     window.addEventListener("touchstart", onTouchStart, {passive: true});
     window.addEventListener("touchend", onTouchEnd, {passive: true});
     window.addEventListener("keydown", onKey);
     return () => {
-      setAboutSlider(null);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);

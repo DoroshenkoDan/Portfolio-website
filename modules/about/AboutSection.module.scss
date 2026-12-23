@@ -382,3 +382,15 @@ $top-fade: calc(env(safe-area-inset-top) + var(--header-height) + #{rem(16)});
     transition: none;
   }
 }
+
+.hint {
+  position: fixed;
+  bottom: rem(12);
+  left: 40%;
+  z-index: var(--z-interface);
+  translate: -50% 0;
+
+  @include mobile {
+    display: none;
+  }
+}

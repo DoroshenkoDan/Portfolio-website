@@ -29,7 +29,7 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  width: 7.5ch;
+  width: 9ch;
 }
 
 .word {
@@ -46,7 +46,8 @@
 
 .arrow {
   display: inline-block;
-  margin-left: 0.4ch;
+  margin-left: 0.6ch;
+  rotate: 90deg;
   color: var(--color-text-strong);
   animation: nudge 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
@@ -97,7 +98,7 @@
   }
 
   50% {
-    transform: translateX(rem(5));
+    transform: translateX(rem(3));
     opacity: 0.4;
   }
 }

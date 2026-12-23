@@ -2,7 +2,7 @@
 
 import {useEffect, useRef, useState} from "react";
 import ScrollHint from "@/components/ui/ScrollHint";
-import {getHomeNavigator} from "@/lib/homeNavigator";
+import {getPageTransitioner} from "@/lib/pageTransition";
 import styles from "./HomeScrollHint.module.scss";
 
 export default function HomeScrollHint() {
@@ -26,7 +26,7 @@ export default function HomeScrollHint() {
   }, []);
 
   const next = () => {
-    if(edge === "bottom") getHomeNavigator()?.("about");
+    if(edge === "bottom") getPageTransitioner()?.go(1);
     else window.scrollTo({top: window.innerHeight, behavior: "smooth"});
   };
 

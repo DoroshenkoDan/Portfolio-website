@@ -4,7 +4,7 @@ import {Color, Vector2} from 'three';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import {backgroundFragment, backgroundVertex} from '@/webgl/shaders/background';
 import {uiScale} from '@/lib/uiScale';
-import {getPageTransition, getTransition} from '@/webgl/sceneStatus';
+import {getTransition} from '@/webgl/sceneStatus';
 import {backgroundConfig} from './backgroundConfig';
 
 // the same width where the page styles switch to their phone layout (app/styles/_breakpoints.scss)
@@ -50,7 +50,7 @@ export default function BackgroundPlane({overlay = false}) {
     uFlowSpeed: {value: backgroundConfig.flowSpeed},
     uFlickerSpeed: {value: backgroundConfig.flickerSpeed},
     uScrambleSpeed: {value: backgroundConfig.scrambleSpeed},
-    // the symbol flood between pages and between the home story and the about section
+    // the symbol flood between pages
     uFlood: {value: 0},
     uReveal: {value: 0},
     uOverlay: {value: overlay ? 1 : 0},
@@ -58,8 +58,7 @@ export default function BackgroundPlane({overlay = false}) {
 
   useFrame(({pointer, size, viewport}, delta) => {
     const {uTime, uResolution, uPointer, uFall, uPixelRatio, uFlood, uReveal} = ref.current.material.uniforms;
-    const page = getPageTransition();
-    const {flood, reveal} = page.active ? page : getTransition();
+    const {flood, reveal} = getTransition();
     uFlood.value = flood;
     uReveal.value = reveal;
     if(overlay) {

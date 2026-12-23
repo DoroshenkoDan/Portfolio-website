@@ -1,9 +1,8 @@
 // Background: two flat layers with barely visible patches drifting through them.
 // A still grid of tiny dots, and over it small flickering symbols falling diagonally.
 // Around the cursor the symbols keep switching to denser ones.
-// On the home page the field also carries the move to the next section: the cells light up one by one, each at
-// its own random moment, until every one holds a bright, dense symbol (uFlood), and then a wave clears them from
-// the center outward (uReveal).
+// The field also carries the move between pages: bright, dense symbols close in from the edges of the screen to its
+// center (uFlood), and then a wave clears them from the center outward (uReveal).
 // The symbols come from shaders/glyphs.js, drawn from line segments, so the field needs no font or texture.
 
 import {glyphShapes} from './glyphs';
@@ -103,11 +102,11 @@ export const backgroundFragment = `
 
     // how far this cell is from the screen center, 0 at the center and 1 in a corner
     float reach = length(center - 0.5 * uResolution) / length(0.5 * uResolution);
-    // the filling: every cell has its own random moment, slightly earlier near the center where the cloud is,
-    // so the field thickens evenly with no visible front; the clearing is a wave with a ragged edge
-    float fillAt = mix(bgHash(cell + 21.7), reach, 0.25);
+    // both are waves with a ragged edge: the filling runs from the corners in, the clearing from the center out;
+    // the filling starts a little above 0, so nothing shows while no flood is playing
+    float fillAt = max(1.0 - reach, 0.0) + bgHash(cell + 21.7) * 0.15 + 0.001;
     float clearAt = reach + bgHash(cell + 23.1) * 0.15;
-    float flooded = step(fillAt, uFlood * 1.02) * (1.0 - step(clearAt, uReveal * 1.15));
+    float flooded = step(fillAt, uFlood * 1.16) * (1.0 - step(clearAt, uReveal * 1.15));
     if (flooded > 0.5) {
       int churn = 4 + int(bgHash(cell + floor(uTime * 12.0)) * 4.0);
       stroke = 1.0 - smoothstep(0.045 - aa, 0.045 + aa, glyphDistance(churn, local));

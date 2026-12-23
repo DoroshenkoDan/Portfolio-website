@@ -11,4 +11,9 @@
   // iOS 26 Safari fills the space under its bars with the color of a fixed layer at the screen edge
   // instead of drawing the layer there; at the edges the vignette makes the scene black, so this matches it
   background: var(--color-bg-black);
+
+  // with reduced motion there is no symbol flood: the scene fades out and in with the page
+  :global(:root[data-cover-fade]) & {
+    opacity: calc(1 - var(--cover, 0));
+  }
 }

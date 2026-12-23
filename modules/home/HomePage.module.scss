@@ -6,23 +6,6 @@
   padding: rem(64) rem(32);
   display: flex;
   flex-direction: column;
-
-  &[data-mode="about"] {
-    min-height: 0;
-    padding: 0;
-  }
-}
-
-:global(:root:has(main[data-mode="about"])) {
-  overscroll-behavior-y: none;
-}
-
-.hud {
-  opacity: var(--home-hud, 1);
-
-  :global(:root[data-hud-hidden]) & {
-    visibility: hidden;
-  }
 }
 
 .track {
@@ -34,14 +17,6 @@
     height: auto;
     overflow-x: visible;
   }
-
-  .page[data-mode="about"] & {
-    display: none;
-  }
-}
-
-.page[data-mode="home"] > :global(#about) {
-  display: none;
 }
 
 .srOnly {

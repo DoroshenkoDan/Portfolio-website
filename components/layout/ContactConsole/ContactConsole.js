@@ -1,6 +1,8 @@
 "use client";
 
 import {useEffect, useRef, useState} from "react";
+import usePageEdges from "@/hooks/usePageEdges";
+import {windowEdges} from "@/lib/windowEdges";
 import {sendContactPulse, setContactIcon} from "@/webgl/sceneStatus";
 import styles from "./ContactConsole.module.scss";
 
@@ -26,6 +28,8 @@ export default function ContactConsole({ contacts }) {
   const list = useRef(null);
   const copiedTimer = useRef(null);
   const contact = contacts[selected];
+
+  usePageEdges(windowEdges);
 
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
@@ -59,7 +63,7 @@ export default function ContactConsole({ contacts }) {
     <div className={styles.stack}>
       <section aria-label="Contacts" className={styles.terminal}>
         <p aria-hidden="true" className={styles.head}>$ ./contact --list</p>
-        <ul ref={list} onKeyDown={onKeyDown} className={styles.list}>
+        <ul ref={list} data-own-arrows="" onKeyDown={onKeyDown} className={styles.list}>
           {contacts.map((item, position) => (
             <li key={item.id}>
               <button

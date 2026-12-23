@@ -1,6 +1,8 @@
 "use client";
 
 import {useEffect, useRef} from "react";
+import {canScrollInside} from "@/lib/canScrollInside";
+import {createWheelSwipe, isSideways} from "@/lib/wheelSwipe";
 
 const WHEEL_GAP = 200;
 const SWIPE_MIN = 40;
@@ -10,7 +12,8 @@ export default function useStepNavigation(onStep, lockMs) {
   const lockedUntil = useRef(0);
 
   useEffect(() => {
-    let lastWheel = 0;
+    const startsSwipe = createWheelSwipe(WHEEL_GAP);
+    let queued = 0;
     let touchStart = null;
 
     const step = (direction) => {
@@ -20,15 +23,26 @@ export default function useStepNavigation(onStep, lockMs) {
     };
 
     const onWheel = (event) => {
+      if(event.ctrlKey || isSideways(event)) return;
       const now = performance.now();
-      const fresh = now - lastWheel > WHEEL_GAP;
-      lastWheel = now;
-      if(fresh && Math.abs(event.deltaY) > 2) step(Math.sign(event.deltaY));
+      if(startsSwipe(event.deltaY, event.timeStamp)) queued = Math.sign(event.deltaY);
+      if(!queued || now < lockedUntil.current) return;
+      step(queued);
+      queued = 0;
     };
 
     const onTouchStart = (event) => {
+      if(event.touches.length > 1) {
+        touchStart = null;
+        return;
+      }
       const {clientX, clientY} = event.touches[0];
-      touchStart = {x: clientX, y: clientY};
+      touchStart = {
+        x: clientX,
+        y: clientY,
+        down: canScrollInside(event.target, 1),
+        up: canScrollInside(event.target, -1),
+      };
     };
 
     const onTouchEnd = (event) => {
@@ -36,8 +50,9 @@ export default function useStepNavigation(onStep, lockMs) {
       const {clientX, clientY} = event.changedTouches[0];
       const dx = touchStart.x - clientX;
       const dy = touchStart.y - clientY;
+      const {down, up} = touchStart;
       touchStart = null;
-      if(Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx));
+      if(Math.abs(dy) > SWIPE_MIN && Math.abs(dy) > Math.abs(dx) && !(dy > 0 ? down : up)) step(Math.sign(dy));
     };
 
     const onKey = (event) => {
