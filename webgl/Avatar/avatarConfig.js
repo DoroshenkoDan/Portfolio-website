@@ -31,6 +31,9 @@ export const avatarConfig = {
     // the line along the cut; above 1 Bloom makes it glow on desktop
     edge: [1.6, 1.6, 1.7],
   },
+  // above this height (model units, the figure is about 1 tall) the light levels blend smoothly instead of in hard
+  // steps, so the face has no sharp shadow lines; blend is half the band where it goes from one to the other
+  softHead: {neck: 0.8, blend: 0.05},
   // after the first-visit intro the figure fades in with the rest of the page, in ms
   reveal: {duration: 700},
 };

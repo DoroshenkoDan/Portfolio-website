@@ -1,12 +1,16 @@
 import {useEffect, useMemo, useRef} from 'react';
-import {useFrame} from '@react-three/fiber';
-import {useGLTF, useTexture} from '@react-three/drei';
-import {DataTexture, MeshToonMaterial, NearestFilter, RedFormat, Vector2, Vector3} from 'three';
+import {useFrame, useThree} from '@react-three/fiber';
+import {Bvh, useGLTF, useTexture} from '@react-three/drei';
+import {DataTexture, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RedFormat, Scene, Vector2, Vector3} from 'three';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import {applySoftHead} from '@/webgl/shaders/softHead';
 import {applyUvLamp} from '@/webgl/shaders/uvLamp';
-import {addFigure, getIntroReveal, getStoryProgress, getTransition, markPrintFound, setLampOn} from '@/webgl/sceneStatus';
+import {
+  addFigure, getIntroReveal, getStoryProgress, getTransition, holdIntro, markPrintFound, releaseIntro, requestGlow, setLampOn,
+} from '@/webgl/sceneStatus';
+import {compileInBackground, warmUp, whileShown} from '@/webgl/Stage/compileQueue';
 import {avatarConfig} from './avatarConfig';
-import {attachDissolve, updateDissolve} from './dissolve';
+import {attachDissolve, matrixToRoot, updateDissolve} from './dissolve';
 import {hitsPrint, printImages, prints} from './prints';
 import useAvatarRotation from './useAvatarRotation';
 import useSilhouette from './useSilhouette';
@@ -16,6 +20,8 @@ const MOBILE_QUERY = '(max-width: 767.98px)';
 // the UV lamp hangs between the camera and the point under the cursor, at this distance
 const LAMP_DISTANCE = 0.5;
 const lampDir = new Vector3();
+// three-mesh-bvh's CENTER split strategy, see the bounds tree below
+const BVH_CENTER = 0;
 
 // Phones get the figure without the UV lamp: there is no cursor to aim it, and skipping it
 // leaves out the print textures, the lamp shader in every material and the raycast every frame.
@@ -39,6 +45,10 @@ function AvatarFigure({shown, texture, images = null, mobile = false}) {
   const hovered = useRef(false);
   const lampOn = useRef(false);
   const fade = useRef('idle');
+  const fadeEnd = useRef(null);
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const world = useThree((state) => state.scene);
 
   useAvatarRotation(ref);
 
@@ -75,6 +85,7 @@ function AvatarFigure({shown, texture, images = null, mobile = false}) {
         gradientMap: tones,
       });
       if(uniforms) applyUvLamp(child.material, uniforms, prints);
+      applySoftHead(child.material, matrixToRoot(child, clone), avatarConfig.softHead);
     });
     // so the lamp can be updated every frame through the ref
     clone.userData.uniforms = uniforms;
@@ -86,6 +97,71 @@ function AvatarFigure({shown, texture, images = null, mobile = false}) {
 
   // the text columns step around the figure, so its outline on screen is shared every frame
   useSilhouette(model);
+
+  // The figure's shaders compile ahead, under the intro (see webgl/Stage/compileQueue.js), and the intro waits for
+  // them before it hands the page over (holdIntro), so the figure doesn't appear with a stall.
+  // The fade-in draws every part see-through, a second shader, and then solid again; a material holds one shader
+  // at a time and the other is freed once nothing uses it, so stand-in copies keep both alive until the fade is over.
+  // See-through, the parts behind the face (the inside of the hood, its seams) would show through it; a depth-only
+  // copy of every part is drawn first, so only the nearest surface blends with what is behind the figure. It writes
+  // no color and sits a hair further back, so the surface itself still passes over it
+  useEffect(() => {
+    const fading = 'intro' in document.documentElement.dataset;
+    let standIns = null;
+    let endFade = null;
+    if(fading) {
+      holdIntro('avatar');
+      standIns = new Scene();
+      model.traverse((child) => {
+        if(!child.isMesh) return;
+        for(const transparent of [false, true]) {
+          const copy = child.material.clone();
+          // the injected shader code isn't part of what clone() copies
+          copy.onBeforeCompile = child.material.onBeforeCompile;
+          copy.customProgramCacheKey = child.material.customProgramCacheKey;
+          copy.transparent = transparent;
+          standIns.add(new Mesh(child.geometry, copy));
+        }
+      });
+      const depthOnly = new MeshBasicMaterial({colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1});
+      const covers = [];
+      model.traverse((child) => {
+        if(!child.isMesh) return;
+        const cover = new Mesh(child.geometry, depthOnly);
+        cover.userData.fadeCover = true;
+        // the cursor and the lamp aim at the figure itself
+        cover.raycast = () => {};
+        covers.push([child, cover]);
+      });
+      covers.forEach(([part, cover]) => part.add(cover));
+      endFade = () => {
+        standIns.traverse((child) => child.isMesh && child.material.dispose());
+        covers.forEach(([part, cover]) => part.remove(cover));
+        depthOnly.dispose();
+      };
+      fadeEnd.current = endFade;
+    }
+    let alive = true;
+    warmUp(async () => {
+      if(!alive) return;
+      try {
+        await whileShown(model, () => Promise.all([
+          compileInBackground(gl, model, camera, world),
+          standIns && compileInBackground(gl, standIns, camera, world),
+        ]));
+      } finally {
+        releaseIntro('avatar');
+      }
+    }, {early: true});
+    return () => {
+      alive = false;
+      releaseIntro('avatar');
+      if(fadeEnd.current === endFade) {
+        endFade?.();
+        fadeEnd.current = null;
+      }
+    };
+  }, [model, gl, camera, world]);
 
 
 useFrame(({viewport}, delta) => {
@@ -101,7 +177,7 @@ useFrame(({viewport}, delta) => {
     const amount = Math.min(1, (performance.now() - revealAt) / avatarConfig.reveal.duration);
     const solid = amount >= 1;
     ref.current.traverse((child) => {
-      if(!child.isMesh) return;
+      if(!child.isMesh || child.userData.fadeCover) return;
       if(fade.current === 'idle' || solid) {
         child.material.transparent = !solid;
         child.material.needsUpdate = true;
@@ -109,9 +185,15 @@ useFrame(({viewport}, delta) => {
       child.material.opacity = amount;
     });
     fade.current = solid ? 'done' : 'running';
+    if(solid && fadeEnd.current) {
+      fadeEnd.current();
+      fadeEnd.current = null;
+    }
   }
   // off its own page, or once the symbols cover the screen, the figure isn't drawn at all
   ref.current.visible = shown && spread < 1;
+  // the line along the cut is drawn above 1 (avatarConfig.dissolve.edge) from the first step of the dissolve
+  if(ref.current.visible && ref.current.userData.dissolve.uniforms.uDissolve.value >= 0.001) requestGlow();
   const lit = lamp && shown && hovered.current;
   if(lit !== lampOn.current) {
     lampOn.current = lit;
@@ -147,18 +229,30 @@ useFrame(({raycaster, pointer, camera}, delta) => {
   const target = lampOn.current ? 1 : 0;
   uLampStrength.value += (target - uLampStrength.value) * Math.min(1, delta * 8);
   spot.current.intensity = uLampStrength.value * 6;
+  // the specks and the prints under the beam go above 1 while the lamp is on or still fading out
+  if(ref.current.visible && uLampStrength.value > 0.001) requestGlow();
 });
+
+const figure = (
+  <primitive
+    ref={ref}
+    object={model}
+    position={mobile ? avatarConfig.position.mobile : avatarConfig.position.desktop}
+    scale={mobile ? avatarConfig.scale.mobile : avatarConfig.scale.desktop}
+    onPointerOver={lamp ? () => { hovered.current = true; } : undefined}
+    onPointerOut={lamp ? () => { hovered.current = false; } : undefined}
+  />
+);
 
 return (
   <>
-    <primitive
-      ref={ref}
-      object={model}
-      position={mobile ? avatarConfig.position.mobile : avatarConfig.position.desktop}
-      scale={mobile ? avatarConfig.scale.mobile : avatarConfig.scale.desktop}
-      onPointerOver={lamp ? () => { hovered.current = true; } : undefined}
-      onPointerOut={lamp ? () => { hovered.current = false; } : undefined}
-    />
+    {/* the cursor is tested against the figure on every pointer move and, with the lamp on, every frame: a bounds
+        tree (BVH) over each part turns a pass over all ~53k triangles into a few dozen box tests, with the same
+        nearest hit. Phones have no lamp and no cursor, so they skip building it.
+        The strategy is three-mesh-bvh's CENTER (0; the package comes with drei, it isn't a direct dependency):
+        it builds about 8 times faster than the default SAH (~8 ms instead of ~60 ms here, once, on load),
+        and a test against it still takes microseconds */}
+    {lamp ? <Bvh firstHitOnly strategy={BVH_CENTER}>{figure}</Bvh> : figure}
     {/* UV lamp: a narrow cone with a very soft edge and no distance falloff */}
     {lamp && (
       <spotLight

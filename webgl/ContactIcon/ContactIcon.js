@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef} from 'react';
 import {useFrame, useThree} from '@react-three/fiber';
 import {CanvasTexture, Color, LinearFilter} from 'three';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import {getContactIcon} from '@/webgl/sceneStatus';
+import {getContactIcon, requestGlow} from '@/webgl/sceneStatus';
 import {contactIconFragment, contactIconVertex} from '@/webgl/shaders/contactIcon';
 import {contactIconConfig} from './contactIconConfig';
 
@@ -110,6 +110,8 @@ export default function ContactIcon() {
     material.uniforms.uGrid.value = Math.max(12, Math.round(side / layout.cell));
     material.uniforms.uTime.value = current.time;
     material.uniforms.uPulse.value = pulse && since < contactIconConfig.pulse ? since / contactIconConfig.pulse : -1;
+    // only the ring of the pulse goes above 1
+    if(material.uniforms.uPulse.value >= 0) requestGlow();
   });
 
   return (

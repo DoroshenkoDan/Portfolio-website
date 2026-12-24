@@ -5,11 +5,10 @@ import AvatarModel from '@/webgl/Avatar/AvatarModel';
 import BackgroundPlane from '@/webgl/Background/BackgroundPlane';
 import ProjectDevice from '@/webgl/Device/ProjectDevice';
 import HiddenDuringIntro from './HiddenDuringIntro';
+import {AVATAR_ROUTES} from './routes';
 import ContactIcon from '@/webgl/ContactIcon/ContactIcon';
 import StoryText from '@/webgl/Story/StoryText';
 
-// the avatar and the about head stay ready on both routes, so moving between them doesn't have to build either one
-const AVATAR_ROUTES = ['/', '/about'];
 
 // what the canvas shows on each route: the background is always there
 export default function StageContent({pathname}) {

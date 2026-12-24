@@ -1,8 +1,12 @@
-import {useMemo, useRef} from 'react';
-import {useFrame} from '@react-three/fiber';
-import {Color, Vector2} from 'three';
+import {useEffect, useMemo, useRef} from 'react';
+import {useFrame, useThree} from '@react-three/fiber';
+import {useFBO} from '@react-three/drei';
+import {Color, LinearFilter, ShaderMaterial, UnsignedByteType, Vector2} from 'three';
+import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import useMediaQuery from '@/hooks/useMediaQuery';
-import {backgroundFragment, backgroundVertex} from '@/webgl/shaders/background';
+import {
+  backgroundFragment, backgroundPatchesFragment, backgroundPatchesStep, backgroundPatchesVertex, backgroundVertex,
+} from '@/webgl/shaders/background';
 import {uiScale} from '@/lib/uiScale';
 import {getTransition} from '@/webgl/sceneStatus';
 import {backgroundConfig} from './backgroundConfig';
@@ -29,6 +33,38 @@ export default function BackgroundPlane({overlay = false}) {
   const mobile = useMediaQuery(MOBILE_QUERY);
   // the page scale (see app/styles/_units.scss), read again only when the canvas size changes
   const scale = useRef({width: 0, height: 0, value: 1});
+  // the patch grid: a texel every backgroundPatchesStep screen pixels, one more than fits so the last pixels still
+  // have a neighbour to blend with (see shaders/background.js). 8-bit is enough: the patches only shift the faint
+  // symbols by a fifth of their brightness
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+  const patchSize = [Math.ceil(width / backgroundPatchesStep) + 1, Math.ceil(height / backgroundPatchesStep) + 1];
+  const patches = useFBO(patchSize[0], patchSize[1], {
+    type: UnsignedByteType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false,
+  });
+  // the pass that fills it, built outside React's render and driven every frame through the ref
+  const patchPass = useRef(null);
+
+  useEffect(() => {
+    const pass = new FullScreenQuad(new ShaderMaterial({
+      uniforms: {
+        uTime: {value: 0},
+        uCellSize: {value: backgroundConfig.cellSize},
+        uFlowSpeed: {value: backgroundConfig.flowSpeed},
+        uStep: {value: backgroundPatchesStep},
+      },
+      vertexShader: backgroundPatchesVertex,
+      fragmentShader: backgroundPatchesFragment,
+      depthTest: false,
+      depthWrite: false,
+    }));
+    patchPass.current = pass;
+    return () => {
+      pass.material.dispose();
+      pass.dispose();
+      patchPass.current = null;
+    };
+  }, []);
 
   const uniforms = useMemo(() => ({
     uTime: {value: 0},
@@ -54,10 +90,14 @@ export default function BackgroundPlane({overlay = false}) {
     uFlood: {value: 0},
     uReveal: {value: 0},
     uOverlay: {value: overlay ? 1 : 0},
+    uPatches: {value: null},
+    uPatchStep: {value: backgroundPatchesStep},
+    uPatchSize: {value: new Vector2(1, 1)},
   }), [overlay]);
 
-  useFrame(({pointer, size, viewport}, delta) => {
-    const {uTime, uResolution, uPointer, uFall, uPixelRatio, uFlood, uReveal} = ref.current.material.uniforms;
+  useFrame(({gl, pointer, size, viewport}, delta) => {
+    if(!patchPass.current) return;
+    const {uTime, uResolution, uPointer, uFall, uPixelRatio, uFlood, uReveal, uPatches, uPatchSize, uCellSize} = ref.current.material.uniforms;
     const {flood, reveal} = getTransition();
     uFlood.value = flood;
     uReveal.value = reveal;
@@ -79,6 +119,17 @@ export default function BackgroundPlane({overlay = false}) {
     // pointer is -1..1, the shader works in 0..1
     if(mobile) uPointer.value.set(NO_POINTER, NO_POINTER);
     else uPointer.value.set(pointer.x * 0.5 + 0.5, pointer.y * 0.5 + 0.5);
+
+    // the patches for this frame, at the same time and cell size the field draws with
+    const pass = patchPass.current.material.uniforms;
+    pass.uTime.value = uTime.value;
+    pass.uCellSize.value = uCellSize.value;
+    const previous = gl.getRenderTarget();
+    gl.setRenderTarget(patches);
+    patchPass.current.render(gl);
+    gl.setRenderTarget(previous);
+    uPatches.value = patches.texture;
+    uPatchSize.value.set(patchSize[0], patchSize[1]);
   });
 
   return (

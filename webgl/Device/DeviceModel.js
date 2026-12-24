@@ -2,13 +2,14 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {useFrame, useLoader, useThree} from '@react-three/fiber';
 import {useGLTF, useTexture} from '@react-three/drei';
 import {
-  Box3, BufferAttribute, Color, ImageBitmapLoader, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator,
+  Box3, BufferAttribute, Color, ImageBitmapLoader, MathUtils, Mesh, MeshBasicMaterial, PlaneGeometry,
   SRGBColorSpace, Texture, Vector3, WebGLRenderTarget,
 } from 'three';
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {projects} from '@/data/projects';
-import {getActiveProject} from '@/webgl/sceneStatus';
+import {getActiveProject, requestGlow} from '@/webgl/sceneStatus';
 import {deviceConfig} from './deviceConfig';
+import {studioFor} from './studio';
+import {warmUp} from '@/webgl/Stage/compileQueue';
 import {createTurnCurve} from './turnCurve';
 
 const turnCurve = createTurnCurve(deviceConfig.turnKeyframes);
@@ -49,22 +50,6 @@ function screenTexture(bitmap) {
   texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
-}
-
-// Metal has no color of its own, it only mirrors what is around it, and the scene has nothing around.
-// A small studio room (a box with a few soft light panels, built in code, no file) is rendered
-// into a blurred reflection texture once per renderer and kept for every device and every visit;
-// only the body materials see it, the rest of the scene does not
-const studios = new WeakMap();
-function studioFor(gl) {
-  if(!studios.has(gl)) {
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    studios.set(gl, generator.fromScene(room, 0.04).texture);
-    room.dispose();
-    generator.dispose();
-  }
-  return studios.get(gl);
 }
 
 // The device on the projects page: shows the active project on its screen and turns a full circle
@@ -113,7 +98,13 @@ export default function DeviceModel({device}) {
           bitmap?.close();
           return;
         }
-        if(bitmap) list[i] = screenTexture(bitmap);
+        if(!bitmap) continue;
+        const texture = screenTexture(bitmap);
+        list[i] = texture;
+        // moved to the graphics card in an idle moment, not in the middle of the turn that first shows it
+        warmUp(() => {
+          if(!cancelled) gl.initTexture(texture);
+        });
       }
     })();
     return () => {
@@ -124,7 +115,7 @@ export default function DeviceModel({device}) {
         texture.image.close();
       });
     };
-  }, [first, initial, urls]);
+  }, [first, initial, urls, gl]);
 
   const logo = useMemo(() => {
     const texture = loadedLogo.clone();
@@ -199,13 +190,26 @@ export default function DeviceModel({device}) {
     const compiled = gl.compileAsync(object, camera, world);
     gl.setRenderTarget(previous);
     target.dispose();
-    compiled.then(() => alive && setReady(true));
+    // its textures (the model's own, the first picture, the logo) go to the graphics card ahead too, in an idle moment
+    // of their own, or the first frame with the device would upload them on top of everything else it does
+    const textures = new Set();
+    object.traverse((child) => {
+      if(!child.isMesh) return;
+      Object.values(child.material).forEach((value) => value?.isTexture && textures.add(value));
+    });
+    const uploaded = new Promise((resolve) => warmUp(() => {
+      if(alive) textures.forEach((texture) => gl.initTexture(texture));
+      resolve();
+    }, {early: true}));
+    Promise.all([compiled, uploaded]).then(() => alive && setReady(true));
     return () => {
       alive = false;
     };
   }, [gl, object, camera, world]);
 
   useFrame((_, delta) => {
+    // the logo and the laptop's lit key labels are drawn above 1, so Bloom runs while the device shows
+    if(ready) requestGlow();
     // a light left-right sway around the resting angle; it never stops, so a turn just rides on top of it
     swayTime.current += delta;
     const {swayAngle, swaySpeed} = deviceConfig;

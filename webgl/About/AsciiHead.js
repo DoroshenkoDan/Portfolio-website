@@ -4,6 +4,7 @@ import {useFBO, useGLTF} from '@react-three/drei';
 import {AmbientLight, Color, DirectionalLight, LinearFilter, MathUtils, Matrix4, MeshLambertMaterial, PerspectiveCamera, Scene} from 'three';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import {getAboutSlide, getTransition} from '@/webgl/sceneStatus';
+import {compileInBackground, warmUp, warmUpScene} from '@/webgl/Stage/compileQueue';
 import {asciiHeadFragment, asciiHeadVertex} from '@/webgl/shaders/asciiHead';
 import {asciiHeadConfig} from './asciiHeadConfig';
 
@@ -113,6 +114,7 @@ function buildStage(source) {
 export default function AsciiHead({shown: onPage, mobileFade = 1}) {
   const {scene} = useGLTF('/models/Colored.glb');
   const size = useThree((state) => state.size);
+  const gl = useThree((state) => state.gl);
   const mobile = useMediaQuery(MOBILE_QUERY);
   const stage = useRef(null);
   const square = useRef();
@@ -126,12 +128,17 @@ export default function AsciiHead({shown: onPage, mobileFade = 1}) {
   const target = useFBO(grid * 2, grid * 2, {minFilter: LinearFilter, magFilter: LinearFilter});
 
   useEffect(() => {
-    stage.current = buildStage(scene);
+    const rig = buildStage(scene);
+    stage.current = rig;
+    // the bust's shaders and the square's compile ahead, so the about page doesn't wait for them as it comes in
+    // (see webgl/Stage/compileQueue.js); the square arrives with the avatar, so the main scene is compiled again
+    warmUp(() => (stage.current === rig ? compileInBackground(gl, rig.scene, rig.camera, rig.scene) : null));
+    warmUpScene();
     return () => {
       stage.current.disposables.forEach((item) => item.dispose());
       stage.current = null;
     };
-  }, [scene]);
+  }, [scene, gl]);
 
   const uniforms = useMemo(() => ({
     uRect: {value: [0, 0, 1, 1]},

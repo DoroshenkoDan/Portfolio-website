@@ -2,6 +2,9 @@
 
 import {useEffect, useRef} from "react";
 import dynamic from "next/dynamic";
+import {stripLocale} from "@/lib/i18n/config";
+import {holdIntro} from "@/webgl/sceneStatus";
+import {AVATAR_ROUTES} from "./routes";
 import styles from "./Stage.module.scss";
 
 const StageScene = dynamic(() => import("./StageScene"), { ssr: false });
@@ -48,6 +51,13 @@ function useSteadyHeight(ref) {
 export default function Stage() {
   const ref = useRef(null);
   useSteadyHeight(ref);
+
+  // On the figure's routes the first-visit intro waits until the figure can appear without a stall: its shaders
+  // are compiled under the intro, and the figure releases the hold once they are (see AvatarModel). It is held here,
+  // as the page starts, because the scene itself loads later and the intro could be done waiting before it exists
+  useEffect(() => {
+    if('intro' in document.documentElement.dataset && AVATAR_ROUTES.includes(stripLocale(window.location.pathname))) holdIntro("avatar");
+  }, []);
   return (
     <div ref={ref} className={styles.stage}>
       <StageScene />

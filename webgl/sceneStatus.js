@@ -144,6 +144,26 @@ export function sendContactPulse() {
   contactIcon = {...contactIcon, pulse: performance.now()};
 }
 
+// whether anything on screen is drawn brighter than 1 this frame: only such pixels glow, so Bloom runs only then
+// (see webgl/effects/GatedBloomEffect.js). Set from frame callbacks, read and cleared once per frame by Bloom
+let glow = false;
+// off where Bloom should add nothing at all (phones on the home page), whatever asks for it
+let glowAllowed = true;
+
+export function allowGlow(allowed) {
+  glowAllowed = allowed;
+}
+
+export function requestGlow() {
+  glow = true;
+}
+
+export function takeGlow() {
+  const was = glow && glowAllowed;
+  glow = false;
+  return was;
+}
+
 // when the first-visit intro handed the page over (performance.now()), so the figure fades in with the page;
 // 0 when it hasn't
 let introReveal = 0;
@@ -152,4 +172,18 @@ export const getIntroReveal = () => introReveal;
 
 export function setIntroReveal(time) {
   introReveal = time;
+}
+
+// what the intro waits for before it hands the page over, by name: the figure's shaders, so it doesn't appear
+// with a stall (see AvatarModel). Holding the same name again changes nothing
+const introHolds = new Set();
+
+export const introHeld = () => introHolds.size > 0;
+
+export function holdIntro(name) {
+  introHolds.add(name);
+}
+
+export function releaseIntro(name) {
+  introHolds.delete(name);
 }

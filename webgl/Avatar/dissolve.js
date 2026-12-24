@@ -6,7 +6,7 @@ const point = new Vector3();
 
 // the transform from a part of the model to the model's root, read from the parts' own position,
 // rotation and scale; the dissolve works in the root's space, so every part agrees on where "the head" is
-function matrixToRoot(object, root) {
+export function matrixToRoot(object, root) {
   const matrix = new Matrix4();
   const step = new Matrix4();
   for(let node = object; node && node !== root; node = node.parent) {

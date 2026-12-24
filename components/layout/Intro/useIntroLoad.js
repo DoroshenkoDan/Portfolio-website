@@ -1,8 +1,10 @@
 "use client";
 
 import {useEffect, useState} from "react";
+import {introHeld} from "@/webgl/sceneStatus";
 
 const MIN_DURATION = 1500;
+const HOLD_LIMIT = 4000;
 
 const FILES = [
   "/models/Colored.glb",
@@ -42,6 +44,7 @@ export default function useIntroLoad(active) {
     const bytes = new Map();
     let fonts = false;
     let loaded = false;
+    let readyAt = 0;
 
     const tick = () => {
       if(!alive) return;
@@ -53,7 +56,9 @@ export default function useIntroLoad(active) {
       });
       const real = totalBytes ? loadedBytes / totalBytes : 0;
       const time = Math.min(1, (performance.now() - start) / MIN_DURATION);
-      const finished = loaded && fonts && time >= 1;
+      const ready = loaded && fonts && time >= 1;
+      if(ready && !readyAt) readyAt = performance.now();
+      const finished = ready && (!introHeld() || performance.now() - readyAt > HOLD_LIMIT);
       setState({progress: Math.min(loaded ? 1 : real * 0.98, time), done: finished});
       if(!finished) frame = requestAnimationFrame(tick);
     };
